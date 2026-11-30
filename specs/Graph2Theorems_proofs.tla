@@ -1353,40 +1353,38 @@ LEMMA LemFairnessEnabledFree ==
                 => EnabledSetTaskRetries(t)
             BY LemT2Bridges, ExpandENABLED, Zenon DEF EnabledSetTaskRetries,
                 SetTaskRetries, T2!SetTaskRetries, vars
-        (* tlapm: SMT and Zenon time out on the retry update; Upd hides it. *)
         <3>2. ASSUME EnabledSetTaskRetries(t)
               PROVE  ENABLED <<\E u \in Task : SetTaskRetries({t}, {u})>>_vars
-            <4>. DEFINE Upd(f) ==
-                            [s \in Task |->
-                                IF s \in {t} THEN f[s] ELSE nextAttemptOf[s]]
-                        Alt(u) ==
-                            /\ u \in UnknownTask
-                            /\ ~ \E w \in Task : nextAttemptOf[w] = u
-                            /\ \E f \in Bijection({t}, {u}) :
-                                   nextAttemptOf' = Upd(f)
+            <4>. PICK c \in UnknownTask : ~ \E v \in Task : nextAttemptOf[v] = c
+                BY <3>2 DEF EnabledSetTaskRetries
+            (* tlapm: ExpandENABLED finds no witness for SetTaskRetries; Link
+               writes the update out. *)
+            <4>. DEFINE g == [x \in {t} |-> c]
+                        Link ==
+                            /\ nextAttemptOf' =
+                                [x \in Task |->
+                                    IF x \in {t} THEN g[x]
+                                    ELSE nextAttemptOf[x]]
                             /\ UNCHANGED << deps, objectState, objectTargets,
                                             taskState >>
-            <4>1. (ENABLED <<\E u \in Task : Alt(u)>>_vars)
-                  <=> ENABLED <<\E u \in Task : SetTaskRetries({t}, {u})>>_vars
-                <5>1. <<\E u \in Task : Alt(u)>>_vars
-                      <=> <<\E u \in Task : SetTaskRetries({t}, {u})>>_vars
-                    BY <3>2, LemT2Bridges DEF EnabledSetTaskRetries,
-                        SetTaskRetries, T2!SetTaskRetries
+            <4>1. (ENABLED Link)
+                    => ENABLED <<\E u \in Task :
+                                     SetTaskRetries({t}, {u})>>_vars
+                <5>1. Link => <<\E u \in Task : SetTaskRetries({t}, {u})>>_vars
+                    <6>1. /\ g \in Bijection({t}, {c})
+                          /\ [x \in Task |->
+                              IF x \in {t} THEN g[x] ELSE nextAttemptOf[x]]
+                              /= nextAttemptOf
+                        BY DEF Bijection, Injection, IsInjective, Surjection
+                    <6>. QED
+                        BY <3>2, <6>1, LemT2Bridges DEF EnabledSetTaskRetries,
+                            SetTaskRetries, T2!SetTaskRetries, UnknownTask, vars
                 <5>. QED
-                    BY <5>1, ENABLEDaxioms
-            <4>2. PICK c \in UnknownTask :
-                      ~ \E w \in Task : nextAttemptOf[w] = c
-                BY <3>2 DEF EnabledSetTaskRetries
-            <4>3. [x \in {t} |-> c] \in Bijection({t}, {c})
-                BY DEF Bijection, Injection, IsInjective, Surjection
-            <4>4. Upd([x \in {t} |-> c]) /= nextAttemptOf
-                BY <4>2
-            <4>. HIDE DEF Upd
-            <4>5. ENABLED <<\E u \in Task : Alt(u)>>_vars
-                BY ONLY <4>2, <4>3, <4>4, ExpandENABLED, SMT DEF UnknownTask,
-                    vars
+                    BY <5>1, ENABLEDrules
+            <4>2. ENABLED Link
+                BY ExpandENABLED
             <4>. QED
-                BY <4>1, <4>5
+                BY <4>1, <4>2
         <3>. QED
             BY <3>1, <3>2, PTL DEF FairSetTaskRetries
     <2>2. WF_vars(RegisterGraph(RetrySubgraph(deps, t, nextAttemptOf[t])))
@@ -1430,7 +1428,7 @@ LEMMA LemFairnessEnabledFree ==
                     O2!RegisterObjects, T2!RegisterTasks
             <4>2. (ENABLED <<Register>>_vars)
                     <=> ENABLED <<RegisterGraph(G)>>_vars
-                BY <4>1, ENABLEDaxioms
+                BY <4>1, ENABLEDrules
             <4>3. (ENABLED <<Register>>_vars) <=> EnabledRegisterRetryGraph(t)
                 BY ExpandENABLED, SMT DEF EnabledRegisterRetryGraph,
                     RetrySubgraph, vars
@@ -1461,7 +1459,7 @@ LEMMA LemFairnessEnabledFree ==
                 BY LemT2Bridges DEF AssignedTask, ProcessTasks, T2!ProcessTasks,
                     SucceededTask, vars
             <4>. QED
-                BY <4>1, ENABLEDaxioms
+                BY <4>1, ENABLEDrules
         <3>2. (ENABLED Succeed) <=> EnabledProcessTasks(t)
             BY ExpandENABLED DEF EnabledProcessTasks
         <3>. QED
