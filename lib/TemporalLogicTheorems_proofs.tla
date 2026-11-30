@@ -45,13 +45,16 @@ THEOREM TL_LeadsToExists ==
     ASSUME NEW STATE F(_), NEW STATE G
     PROVE  ((\E x : F(x)) ~> G) <=> (\A x : F(x) ~> G)
 (* tlapm: a temporal formula under a binder needs a hidden name. *)
+(* tlapm: F applied to a bound name crashes non-PTL steps; Holds hides it. *)
 <1>. DEFINE L(x) == F(x) ~> G
+            Holds(x) == F(x)
+<1>. HIDE DEF Holds
 <1>1. ASSUME NEW z
       PROVE  ((\E x : F(x)) ~> G) => L(z)
-    <2>1. F(z) => \E x : F(x)
+    <2>1. Holds(z) => \E x : Holds(x)
         OBVIOUS
     <2>. QED
-        BY <2>1, PTL
+        BY <2>1, PTL DEF Holds
 <1>2. (\A x : L(x)) => ((\E x : F(x)) ~> G)
     <2>1. (\A x : L(x)) => [](\A x : F(x) => <>G)
         <3>1. ASSUME NEW x
@@ -59,10 +62,10 @@ THEOREM TL_LeadsToExists ==
             BY PTL
         <3>. QED
             BY <3>1
-    <2>2. (\A x : F(x) => <>G) => ((\E x : F(x)) => <>G)
+    <2>2. (\A x : Holds(x) => <>G) => ((\E x : Holds(x)) => <>G)
         OBVIOUS
     <2>. QED
-        BY <2>1, <2>2, PTL
+        BY <2>1, <2>2, PTL DEF Holds
 <1>. HIDE DEF L
 <1>3. ((\E x : F(x)) ~> G) <=> (\A x : L(x))
     BY <1>1, <1>2
@@ -86,13 +89,16 @@ THEOREM TL_EventuallyAlwaysForall ==
     ASSUME NEW K, IsFiniteSet(K), NEW STATE F(_)
     PROVE  (\A x \in K : <>[]F(x)) <=> <>[](\A x \in K : F(x))
 (* tlapm: a temporal formula under a binder needs a hidden name. *)
+(* tlapm: F applied to a bound name crashes non-PTL steps; Holds hides it. *)
 <1>. DEFINE Q(x) == <>[]F(x)
+            Holds(x) == F(x)
+<1>. HIDE DEF Holds
 <1>1. ASSUME NEW z \in K
       PROVE  <>[](\A x \in K : F(x)) => Q(z)
-    <2>1. (\A x \in K : F(x)) => F(z)
+    <2>1. (\A x \in K : Holds(x)) => Holds(z)
         OBVIOUS
     <2>. QED
-        BY <2>1, PTL
+        BY <2>1, PTL DEF Holds
 <1>. HIDE DEF Q
 <1>2. (\A x \in K : Q(x)) => <>[](\A x \in K : F(x))
     (* tlapm: the induction predicate is hidden for FS_Induction. *)
@@ -100,19 +106,19 @@ THEOREM TL_EventuallyAlwaysForall ==
     <2>. SUFFICES P(K)
         OBVIOUS
     <2>1. P({})
-        <3>1. \A x \in {} : F(x)
+        <3>1. \A x \in {} : Holds(x)
             OBVIOUS
         <3>. QED
-            BY <3>1, PTL
+            BY <3>1, PTL DEF Holds
     <2>2. ASSUME NEW W \in SUBSET K, NEW z \in K \ W
           PROVE  P(W) => P(W \union {z})
         <3>1. <>[](\A x \in W : F(x)) /\ Q(z)
               => <>[](\A x \in W \union {z} : F(x))
-            <4>1. (\A x \in W : F(x)) /\ F(z)
-                  => (\A x \in W \union {z} : F(x))
+            <4>1. (\A x \in W : Holds(x)) /\ Holds(z)
+                  => (\A x \in W \union {z} : Holds(x))
                 OBVIOUS
             <4>. QED
-                BY <4>1, PTL DEF Q
+                BY <4>1, PTL DEF Holds, Q
         <3>. QED
             BY <3>1
     <2>. HIDE DEF P
@@ -146,9 +152,12 @@ THEOREM TL_LatticeRule ==
     PROVE  (\A c \in D : H(c) ~> (G \/ \E d \in SetLessThan(c, R, D) : H(d)))
            => (\A c \in D : H(c) ~> G)
 (* tlapm: P is hidden for WFInduction; Descent keeps its bound c apart. *)
+(* tlapm: H applied to a bound name crashes non-PTL steps; Holds hides it. *)
 <1>. DEFINE Descent ==
                 \A c \in D : H(c) ~> (G \/ \E d \in SetLessThan(c, R, D) : H(d))
             P(c) == Descent => (H(c) ~> G)
+            Holds(c) == H(c)
+<1>. HIDE DEF Holds
 <1>. SUFFICES \A c \in D : P(c)
     OBVIOUS
 <1>1. ASSUME NEW c \in D
@@ -162,11 +171,11 @@ THEOREM TL_LatticeRule ==
             BY PTL
         <3>. QED
             BY <3>1
-    <2>3. (\A d \in SetLessThan(c, R, D) : H(d) => <>G)
-          => ((\E d \in SetLessThan(c, R, D) : H(d)) => <>G)
+    <2>3. (\A d \in SetLessThan(c, R, D) : Holds(d) => <>G)
+          => ((\E d \in SetLessThan(c, R, D) : Holds(d)) => <>G)
         OBVIOUS
     <2>. QED
-        BY <2>1, <2>2, <2>3, PTL
+        BY <2>1, <2>2, <2>3, PTL DEF Holds
 <1>. HIDE DEF P
 <1>. QED
     BY <1>1, WFInduction, IsaM("blast")
@@ -393,7 +402,10 @@ THEOREM TL_EventuallyAlwaysForallStationary ==
     PROVE  <>[]IsFiniteSet(S) /\ <>[][FALSE]_S
            => ((\A x : <>[](x \in S => G(x))) <=> <>[](\A x \in S : G(x)))
 (* tlapm: a temporal formula under a binder needs a hidden name. *)
+(* tlapm: G applied to a bound name crashes non-PTL steps; Holds hides it. *)
 <1>. DEFINE W(x) == <>[](x \in S => G(x))
+            Holds(x) == G(x)
+<1>. HIDE DEF Holds
 <1>1. <>[]IsFiniteSet(S) /\ <>[][FALSE]_S /\ (\A x : W(x))
       => <>[](\A x \in S : G(x))
     (* tlapm: a temporal formula under a binder needs a hidden name. *)
@@ -410,17 +422,17 @@ THEOREM TL_EventuallyAlwaysForallStationary ==
     <2>2. ASSUME NEW K, IsFiniteSet(K)
           PROVE  Settles(K) /\ (\A x : W(x)) => <>[](\A x \in S : G(x))
         (* tlapm: TL_EventuallyAlwaysForall is cited at its parameter name F. *)
-        <3>. DEFINE F(x) == x \in S => G(x)
+        <3>. DEFINE F(x) == x \in S => Holds(x)
         <3>1. (\A x \in K : <>[]F(x)) <=> <>[](\A x \in K : F(x))
             <4>. HIDE DEF F
             <4>. QED
                 BY <2>2, TL_EventuallyAlwaysForall, PTL
         <3>2. (\A x : W(x)) => (\A x \in K : <>[]F(x))
-            OBVIOUS
-        <3>3. S = K /\ (\A x \in K : F(x)) => (\A x \in S : G(x))
+            BY DEF Holds
+        <3>3. S = K /\ (\A x \in K : F(x)) => (\A x \in S : Holds(x))
             OBVIOUS
         <3>. QED
-            BY <3>1, <3>2, <3>3, PTL
+            BY <3>1, <3>2, <3>3, PTL DEF Holds
     <2>3. ASSUME NEW K, ~ IsFiniteSet(K)
           PROVE  ~ (<>[]IsFiniteSet(S) /\ Settles(K))
         <3>1. S = K => ~ IsFiniteSet(S)
@@ -432,10 +444,10 @@ THEOREM TL_EventuallyAlwaysForallStationary ==
         BY <2>1, <2>2, <2>3
 <1>2. ASSUME NEW z
       PROVE  <>[](\A x \in S : G(x)) => W(z)
-    <2>1. (\A x \in S : G(x)) => (z \in S => G(z))
+    <2>1. (\A x \in S : Holds(x)) => (z \in S => Holds(z))
         OBVIOUS
     <2>. QED
-        BY <2>1, PTL
+        BY <2>1, PTL DEF Holds
 <1>. HIDE DEF W
 <1>3. <>[]IsFiniteSet(S) /\ <>[][FALSE]_S
       => ((\A x : W(x)) <=> <>[](\A x \in S : G(x)))
