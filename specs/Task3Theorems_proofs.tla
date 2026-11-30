@@ -523,16 +523,33 @@ LEMMA LemFairnessEnabledFree ==
             vars
     <2>2. ASSUME EnabledSetTaskRetries(t)
           PROVE  ENABLED <<\E u \in Task : SetTaskRetries({t}, {u})>>_vars
-        <3>. PICK u \in UnknownTask : ~ \E v \in Task : nextAttemptOf[v] = u
+        <3>. PICK c \in UnknownTask : ~ \E v \in Task : nextAttemptOf[v] = c
             BY <2>2 DEF EnabledSetTaskRetries
-        <3>. DEFINE g == [x \in {t} |-> u]
-        <3>1. /\ g \in Bijection({t}, {u})
-              /\ [x \in Task |-> IF x \in {t} THEN g[x] ELSE nextAttemptOf[x]]
-                    /= nextAttemptOf
-            BY DEF Bijection, Injection, IsInjective, Surjection
+        (* tlapm: ExpandENABLED finds no witness for SetTaskRetries; Link
+           writes the update out. *)
+        <3>. DEFINE g == [x \in {t} |-> c]
+                    Link ==
+                        /\ nextAttemptOf' =
+                            [x \in Task |->
+                                IF x \in {t} THEN g[x] ELSE nextAttemptOf[x]]
+                        /\ UNCHANGED << intent, taskState >>
+        <3>1. (ENABLED Link)
+                => ENABLED <<\E u \in Task : SetTaskRetries({t}, {u})>>_vars
+            <4>1. Link => <<\E u \in Task : SetTaskRetries({t}, {u})>>_vars
+                <5>1. /\ g \in Bijection({t}, {c})
+                      /\ [x \in Task |->
+                          IF x \in {t} THEN g[x] ELSE nextAttemptOf[x]]
+                          /= nextAttemptOf
+                    BY DEF Bijection, Injection, IsInjective, Surjection
+                <5>. QED
+                    BY <2>2, <5>1 DEF EnabledSetTaskRetries, SetTaskRetries,
+                        UnknownTask, vars
+            <4>. QED
+                BY <4>1, ENABLEDrules
+        <3>2. ENABLED Link
+            BY ExpandENABLED
         <3>. QED
-            BY <2>2, <3>1, ExpandENABLED, Zenon DEF EnabledSetTaskRetries,
-                SetTaskRetries, UnknownTask, vars
+            BY <3>1, <3>2
     <2>. QED
         BY <2>1, <2>2, PTL DEF FairSetTaskRetries
 <1>2. WF_vars(RegisterTasks({nextAttemptOf[t]})) <=> FairRegisterTasks(t)
@@ -562,7 +579,7 @@ LEMMA LemFairnessEnabledFree ==
         <3>1. Succeed <=> <<ProcessTasks({t}) /\ t \in SucceededTask'>>_vars
             BY DEF AssignedTask, ProcessTasks, SucceededTask, vars
         <3>. QED
-            BY <3>1, ENABLEDaxioms
+            BY <3>1, ENABLEDrules
     <2>2. (ENABLED Succeed) <=> EnabledProcessTasks(t)
         BY ExpandENABLED DEF EnabledProcessTasks
     <2>. QED
