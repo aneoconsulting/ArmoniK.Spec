@@ -13,15 +13,23 @@ name: CI
 #
 # The `tools` job alone installs the toolchain and saves it to the cache; the
 # other jobs only restore it.
+#
+# A nightly run checks main against the latest tool builds, which change with
+# no commit of ours; it can also be started by hand.
 
 on:
   pull_request:
   push:
     branches: [main]
+  # 03:00 UTC: 04:00 in Paris in winter, 05:00 in summer.
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
 
-# A new push supersedes the run of the previous one.
+# A new push supersedes the run of the previous one. The event is in the group
+# so that a push to main does not cancel the nightly run, nor the reverse.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 # Every job only reads the repository.
