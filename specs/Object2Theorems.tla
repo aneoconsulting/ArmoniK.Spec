@@ -129,7 +129,7 @@ LEMMA LemFairnessEnabledFree ==
  * Object2: it follows from the weak fairness of its completion.
  *)
 LEMMA LemPreserveO1WFFinalizeObjects ==
-    ASSUME NEW o \in Object
+    ASSUME NEW o, o \in Object
     PROVE  FairCompleteObjects(o) => O1!FairFinalizeObjects(o)
 
 --------------------------------------------------------------------------------
@@ -142,7 +142,7 @@ LEMMA LemPreserveO1WFFinalizeObjects ==
  * their state.
  *)
 LEMMA LemEventualTargetFinalization ==
-    ASSUME NEW o \in Object
+    ASSUME NEW o, o \in Object
     PROVE  []Inv /\ [][Next]_vars /\ FairCompleteObjects(o)
            => EventualTargetFinalization!At(o)
 

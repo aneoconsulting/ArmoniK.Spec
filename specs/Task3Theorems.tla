@@ -330,7 +330,7 @@ LEMMA LemFairnessEnabledFree ==
  * holds under Task3, where it is the same action.
  *)
 LEMMA LemPreserveT2WFSetTaskRetries ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairSetTaskRetries(t) => T2!FairSetTaskRetries(t)
 
 (**
@@ -338,7 +338,7 @@ LEMMA LemPreserveT2WFSetTaskRetries ==
  * holds under Task3, where it is the same action.
  *)
 LEMMA LemPreserveT2WFRegisterTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairRegisterTasks(t) => T2!FairRegisterTasks(t)
 
 (**
@@ -346,7 +346,7 @@ LEMMA LemPreserveT2WFRegisterTasks ==
  * under Task3, where it is the same action.
  *)
 LEMMA LemPreserveT2WFStageTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairStageTasks(t) => T2!FairStageTasks(t)
 
 (**
@@ -354,7 +354,7 @@ LEMMA LemPreserveT2WFStageTasks ==
  * under Task3, where it is the same action.
  *)
 LEMMA LemPreserveT2SFProcessTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairProcessTasks(t) => T2!FairProcessTasks(t)
 
 (**
@@ -362,7 +362,7 @@ LEMMA LemPreserveT2SFProcessTasks ==
  * where it is the same action.
  *)
 LEMMA LemPreserveT2WFCompleteTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairCompleteTasks(t) => T2!FairCompleteTasks(t)
 
 (**
@@ -370,7 +370,7 @@ LEMMA LemPreserveT2WFCompleteTasks ==
  * it is the same action.
  *)
 LEMMA LemPreserveT2WFAbortTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairAbortTasks(t) => T2!FairAbortTasks(t)
 
 (**
@@ -378,7 +378,7 @@ LEMMA LemPreserveT2WFAbortTasks ==
  * is the same action.
  *)
 LEMMA LemPreserveT2WFRetryTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairRetryTasks(t) => T2!FairRetryTasks(t)
 
 --------------------------------------------------------------------------------
@@ -391,7 +391,7 @@ LEMMA LemPreserveT2WFRetryTasks ==
  * Task2: Task2's staged tasks include the paused and halted ones.
  *)
 LEMMA LemFailedTaskEventualRetry ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ FairSetTaskRetries(t)
@@ -404,7 +404,7 @@ LEMMA LemFailedTaskEventualRetry ==
  * again.
  *)
 LEMMA LemEventualStability ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ FairSetTaskRetries(t)
@@ -441,7 +441,7 @@ LEMMA LemEventualQuiescence ==
  * next attempt of another task.
  *)
 LEMMA LemIntentEventualAcknowledgment ==
-    ASSUME NEW t \in Task, NEW i \in Intent
+    ASSUME NEW t, t \in Task, NEW i, i \in Intent
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Task : FairRegisterTasks(x)

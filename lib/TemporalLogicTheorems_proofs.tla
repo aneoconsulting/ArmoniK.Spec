@@ -93,10 +93,10 @@ THEOREM TL_EventuallyAlwaysForall ==
 <1>. DEFINE Q(x) == <>[]F(x)
             Holds(x) == F(x)
 <1>. HIDE DEF Holds
-<1>1. ASSUME NEW z \in K
+<1>1. ASSUME NEW z, z \in K
       PROVE  <>[](\A x \in K : F(x)) => Q(z)
     <2>1. (\A x \in K : Holds(x)) => Holds(z)
-        OBVIOUS
+        BY <1>1
     <2>. QED
         BY <2>1, PTL DEF Holds
 <1>. HIDE DEF Q
@@ -110,7 +110,7 @@ THEOREM TL_EventuallyAlwaysForall ==
             OBVIOUS
         <3>. QED
             BY <3>1, PTL DEF Holds
-    <2>2. ASSUME NEW W \in SUBSET K, NEW z \in K \ W
+    <2>2. ASSUME NEW W, W \in SUBSET K, NEW z, z \in K \ W
           PROVE  P(W) => P(W \union {z})
         <3>1. <>[](\A x \in W : F(x)) /\ Q(z)
               => <>[](\A x \in W \union {z} : F(x))
@@ -160,10 +160,10 @@ THEOREM TL_LatticeRule ==
 <1>. HIDE DEF Holds
 <1>. SUFFICES \A c \in D : P(c)
     OBVIOUS
-<1>1. ASSUME NEW c \in D
+<1>1. ASSUME NEW c, c \in D
       PROVE  (\A d \in SetLessThan(c, R, D) : P(d)) => P(c)
     <2>1. Descent => (H(c) ~> (G \/ \E d \in SetLessThan(c, R, D) : H(d)))
-        OBVIOUS
+        BY <1>1
     <2>2. (\A d \in SetLessThan(c, R, D) : P(d)) /\ Descent
           => [](\A d \in SetLessThan(c, R, D) : H(d) => <>G)
         <3>1. ASSUME NEW d \in SetLessThan(c, R, D)
@@ -198,7 +198,7 @@ THEOREM TL_WellFoundedDescent ==
             H(c) == Hyp /\ m = c
             G == [][FALSE]_m
 <1>1. \A c \in D : H(c) ~> G
-    <2>1. ASSUME NEW c \in D
+    <2>1. ASSUME NEW c, c \in D
           PROVE  H(c) ~> (G \/ \E d \in SetLessThan(c, R, D) : H(d))
         <3>1. m = c /\ (m \in D)' /\ [(<<m', m>> \in R)]_m
               => \/ (m = c)' /\ [FALSE]_m
@@ -294,7 +294,7 @@ THEOREM TL_FiniteSetDescent ==
  * or lowers that measure (<1>2).
  *)
 THEOREM TL_BoundedSetAscent ==
-    ASSUME NEW STATE S, NEW N \in Nat
+    ASSUME NEW STATE S, NEW N, N \in Nat
     PROVE  /\ <>[]IsFiniteSet(S)
            /\ <>[](Cardinality(S) <= N)
            /\ <>[][S \subseteq S']_S

@@ -341,7 +341,7 @@ LEMMA LemFairnessEnabledFree ==
  * Task2: it follows from the strong fairness of its successful processing.
  *)
 LEMMA LemPreserveT1SFProcessTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairProcessTasks(t) => T1!FairProcessTasks(t)
 
 (**
@@ -351,13 +351,13 @@ LEMMA LemPreserveT1SFProcessTasks ==
  * is a liveness result, which assumes a fairness restatement.
  *)
 LEMMA LemFailedTaskEventuallyLinked ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  []Inv /\ [][Next]_vars /\ FairSetTaskRetries(t)
            => t \in FailedTask \ LinkedTask
               ~> t \in FailedTask /\ nextAttemptOf[t] \in UnknownTask
 
 LEMMA LemFailedTaskEventualRetry ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ FairSetTaskRetries(t)
@@ -373,7 +373,7 @@ LEMMA LemFailedTaskEventualRetry ==
  * it is a liveness result, which assumes fairness restatements.
  *)
 LEMMA LemEventualFinalizationFailed ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ FairSetTaskRetries(t)
@@ -386,7 +386,7 @@ LEMMA LemEventualFinalizationFailed ==
  * finalization, which LemPreserveT1WFFinalizeTasks derives from this lemma.
  *)
 LEMMA LemEventualFinalization ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ FairSetTaskRetries(t)
@@ -402,7 +402,7 @@ LEMMA LemEventualFinalization ==
  * processed forever.
  *)
 LEMMA LemPreserveT1WFFinalizeTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ FairSetTaskRetries(t)
@@ -413,7 +413,7 @@ LEMMA LemPreserveT1WFFinalizeTasks ==
            => T1!FairFinalizeTasks(t)
 
 LEMMA LemAttemptsEventualStability ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  []Inv /\ [][Next]_vars => AttemptsEventualStability!At(t)
 
 (**
@@ -421,7 +421,7 @@ LEMMA LemAttemptsEventualStability ==
  * keep their state.
  *)
 LEMMA LemEventualStability ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ FairSetTaskRetries(t)

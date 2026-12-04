@@ -292,7 +292,7 @@ LEMMA LemFairnessEnabledFree ==
  * Graph1, where it is the same action.
  *)
 LEMMA LemPreserveT1SFProcessTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairProcessTasks(t) => T1!FairProcessTasks(t)
 
 (**
@@ -301,7 +301,7 @@ LEMMA LemPreserveT1SFProcessTasks ==
  * finalized, which enables its finalization.
  *)
 LEMMA LemPreserveT1WFFinalizeTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ FairFinalizeTasks(t)
@@ -314,7 +314,7 @@ LEMMA LemPreserveT1WFFinalizeTasks ==
  * registered, so its finalization never stays enabled.
  *)
 LEMMA LemPreserveO1WFFinalizeObjects ==
-    ASSUME NEW o \in Object
+    ASSUME NEW o, o \in Object
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Object : FairFinalizeObjects(x)
