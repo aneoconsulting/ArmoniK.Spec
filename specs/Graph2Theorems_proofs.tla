@@ -763,10 +763,39 @@ LEMMA LemGraphStateIntegrity == Init /\ [][Next]_vars => []GraphStateIntegrity
                 <5>3. nextAttemptOf[w] \in G.node
                       => /\ (nextAttemptOf[w] \in Predecessor(deps, o))'
                          /\ CanProduce(nextAttemptOf[w])'
-                    BY <2>1, <5>1, <5>2, Assumptions DEF AbortedTask,
-                        CompletedTask, DirectedGraphOf, FailedTask, GraphUnion,
-                        Predecessor, RegisterGraph, T2!RegisterTasks,
-                        RetriedTask, Successor, TypeOk
+                    <6>1. nextAttemptOf[w] \in G.node
+                          => /\ nextAttemptOf[w] \in Task
+                             /\ o \in Successor(G, nextAttemptOf[w])
+                        <7>1. nextAttemptOf[w] \in G.node
+                              => nextAttemptOf[w] \in Task
+                            <8>1. nextAttemptOf[w] \in Task \union {NULL}
+                                BY <5>2 DEF TypeOk
+                            <8>2. G.node \subseteq Task \union Object
+                                BY DEF DirectedGraphOf
+                            <8>. QED
+                                BY <8>1, <8>2, Assumptions
+                        <7>2. o \in Successor(deps, w)
+                            BY <2>1, <5>1 DEF Predecessor, Successor
+                        <7>3. /\ nextAttemptOf[w] /= NULL
+                              /\ nextAttemptOf[w] \in G.node
+                              => Successor(G, nextAttemptOf[w])
+                                 = Successor(deps, w)
+                            BY <5>2 DEF RegisterGraph
+                        <7>. QED
+                            BY <7>1, <7>2, <7>3, Assumptions
+                    <6>2. nextAttemptOf[w] \in G.node
+                          => (nextAttemptOf[w] \in Predecessor(deps, o))'
+                        <7>1. /\ deps' = GraphUnion(deps, G)
+                              /\ nextAttemptOf' = nextAttemptOf
+                            BY DEF RegisterGraph, T2!RegisterTasks
+                        <7>. QED
+                            BY <6>1, <7>1 DEF GraphUnion, Predecessor, Successor
+                    <6>3. nextAttemptOf[w] \in G.node
+                          => CanProduce(nextAttemptOf[w])'
+                        BY <6>1 DEF AbortedTask, CompletedTask, FailedTask,
+                            RegisterGraph, T2!RegisterTasks, RetriedTask
+                    <6>. QED
+                        BY <6>2, <6>3
                 <5>. QED
                     BY <5>1, <5>2, <5>3 DEF AbortedTask, CompletedTask,
                         FailedTask, RegisterGraph, T2!RegisterTasks,
@@ -774,14 +803,27 @@ LEMMA LemGraphStateIntegrity == Init /\ [][Next]_vars => []GraphStateIntegrity
             <4>2. CASE ~ (o \in RegisteredObject /\ o \notin Source(deps))
                 <5>1. PICK w \in Predecessor(deps', o) : TRUE
                     BY <2>5 DEF RegisteredObject, Source, UnknownObject
-                <5>. QED
-                    BY <2>1, <4>2, <5>1, Assumptions DEF AbortedTask,
-                        CompletedTask, DirectedGraphOf, FailedTask,
-                        GraphStateIntegrity, GraphUnion,
-                        IsBipartiteWithPartitions, IsDDGraph, IsDirectedGraph,
-                        Predecessor, RegisteredObject, RegisterGraph,
-                        O2!RegisterObjects, T2!RegisterTasks, RetriedTask,
+                <5>2. Predecessor(deps, o) = {}
+                    BY <2>1, <4>2 DEF GraphStateIntegrity, Predecessor,
+                        RegisteredObject, RegisterGraph, O2!RegisterObjects,
                         Source, TypeOk, UnknownObject
+                <5>3. w \in G.node /\ w \in Task
+                    <6>1. <<w, o>> \in G.edge
+                        BY <2>1, <5>1, <5>2 DEF GraphUnion, Predecessor,
+                            RegisterGraph
+                    <6>2. w \in G.node
+                        BY <6>1 DEF DirectedGraphOf, IsDirectedGraph
+                    <6>3. w \in Task
+                        BY <6>1, Assumptions DEF GraphUnion,
+                            IsBipartiteWithPartitions, IsDDGraph, RegisterGraph
+                    <6>. QED
+                        BY <6>2, <6>3
+                <5>4. CanProduce(w)'
+                    BY <5>3 DEF AbortedTask, CompletedTask, FailedTask,
+                        RegisterGraph, T2!RegisterTasks, RetriedTask,
+                        UnknownTask
+                <5>. QED
+                    BY <5>1, <5>4
             <4>. QED
                 BY <4>1, <4>2
         <3>2. CASE ~ \E G \in DirectedGraphOf(Task \union Object) :
@@ -2528,7 +2570,14 @@ LEMMA LemEventualQuiescence ==
             ReleaseTasks, RetryTasks, SetTaskRetries, StageTasks, vars
     <2>3. Inv /\ [Next]_vars /\ [NoUserAction]_vars
           => UnknownObject \subseteq UnknownObject'
-        BY <2>1, Assumptions DEF Inv, TypeOk, UnknownObject
+        <3>. SUFFICES ASSUME Inv, [Next]_vars, [NoUserAction]_vars,
+                             NEW x \in UnknownObject, x \notin UnknownObject'
+                      PROVE  FALSE
+            OBVIOUS
+        <3>1. x \in {nextAttemptOf[t] : t \in Task}
+            BY <2>1
+        <3>. QED
+            BY <3>1, Assumptions DEF Inv, TypeOk, UnknownObject
     <2>4. ASSUME Inv, UnknownObject \subseteq UnknownObject',
                  NEW O \in SUBSET Object, O2!RegisterObjects(O)
           PROVE  objectState' = objectState

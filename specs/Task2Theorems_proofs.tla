@@ -428,10 +428,19 @@ LEMMA LemAttemptsWithinMaxRetries ==
                 <5>. PICK s \in T : nextAttemptOf'[s] = t
                     BY <4>1, LemRetryLinks
                 <5>1. TaskAttempts(t)' \subseteq Chain(s)
-                    BY <4>1, LemNextAttemptsFirstStep, LemRetryClosure,
-                        LemRetryLinks, TransitiveClosureChopLast
-                        DEF NextAttemptOfRel, NextAttempts, PreviousAttempts,
-                        TaskAttempts, TCNextAttemptOfRel
+                    <6>1. PreviousAttempts(t)' \subseteq Chain(s)
+                        BY <4>1, LemRetryClosure, LemRetryLinks,
+                            TransitiveClosureChopLast
+                            DEF NextAttemptOfRel, PreviousAttempts,
+                            TCNextAttemptOfRel
+                    <6>2. NextAttempts(t)' = {}
+                        <7>1. \A y \in Task : <<t, y>> \notin TCNextAttemptOfRel
+                            BY <4>1, LemNextAttemptsFirstStep, LemRetryLinks
+                        <7>. QED
+                            BY <4>1, <7>1, LemRetryClosure, LemRetryLinks
+                                DEF NextAttempts, PreviousAttempts
+                    <6>. QED
+                        BY <6>1, <6>2 DEF TaskAttempts
                 <5>. QED
                     BY <3>1, <5>1, FS_CardinalityType, FS_Subset
             <4>2. CASE t \notin U /\ \E s \in T : t \in Chain(s)
@@ -453,10 +462,17 @@ LEMMA LemAttemptsWithinMaxRetries ==
                     <6>1. \A r \in T : r \in TaskAttempts(t) \union {t} => r = s
                         BY <5>1, LemNextAttemptsFirstStep
                             DEF LinkedTask, PreviousAttempts, SetTaskRetries
-                    <6>. QED
-                        BY <3>2, <4>2, <5>1, <6>1, LemRetryClosure
+                    <6>2. PreviousAttempts(t)' \subseteq Chain(s) \ {t}
+                        BY <3>2, <4>2, <5>1
+                            DEF PreviousAttempts, TaskAttempts,
+                            TaskAttemptsIntegrity
+                    <6>3. NextAttempts(t)'
+                          \subseteq (Chain(s) \ {t}) \union {nextAttemptOf'[s]}
+                        BY <4>2, <5>1, <6>1, LemRetryClosure
                             DEF LinkedTask, NextAttempts, PreviousAttempts,
                             TaskAttempts, TaskAttemptsIntegrity
+                    <6>. QED
+                        BY <6>2, <6>3 DEF TaskAttempts
                 <5>3. LET C == (Chain(s) \ {t}) \union {nextAttemptOf'[s]}
                       IN  IsFiniteSet(C) /\ Cardinality(C) <= MaxRetries
                     BY <3>1, FS_AddElement, FS_CardinalityType, FS_RemoveElement
