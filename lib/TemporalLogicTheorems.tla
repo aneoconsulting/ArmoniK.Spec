@@ -106,7 +106,7 @@ THEOREM TL_FiniteSetDescent ==
  * finite set descent.
  *)
 THEOREM TL_BoundedSetAscent ==
-    ASSUME NEW STATE S, NEW N \in Nat
+    ASSUME NEW STATE S, NEW N, N \in Nat
     PROVE  /\ <>[]IsFiniteSet(S)
            /\ <>[](Cardinality(S) <= N)
            /\ <>[][S \subseteq S']_S

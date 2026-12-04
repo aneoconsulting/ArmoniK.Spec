@@ -512,7 +512,7 @@ LEMMA LemFairnessEnabledFree ==
         /\ \A t \in Task : FairProcessTasks(t) /\ FairFinalizeTasks(t)
         /\ \A t \in Task, o \in Object :
                FairStageForTarget(t, o) /\ FairAssignForTarget(t, o)
-<1>1. ASSUME NEW o \in Object
+<1>1. ASSUME NEW o, o \in Object
       PROVE  WF_vars(FinalizeObjects({o})) <=> FairFinalizeObjects(o)
     <2>1. (ENABLED <<FinalizeObjects({o})>>_vars)
             <=> EnabledFinalizeObjects(o)
@@ -520,7 +520,7 @@ LEMMA LemFairnessEnabledFree ==
             FinalizeObjects, O1!FinalizeObjects, RegisteredObject, vars
     <2>. QED
         BY <2>1, PTL DEF FairFinalizeObjects
-<1>2. ASSUME NEW t \in Task
+<1>2. ASSUME NEW t, t \in Task
       PROVE  /\ SF_vars(ProcessTasks({t})) <=> FairProcessTasks(t)
              /\ WF_vars(FinalizeTasks({t})) <=> FairFinalizeTasks(t)
     <2>1. (ENABLED <<ProcessTasks({t})>>_vars) <=> EnabledProcessTasks(t)
@@ -531,7 +531,7 @@ LEMMA LemFairnessEnabledFree ==
             T1!FinalizeTasks, ProcessedTask, vars
     <2>. QED
         BY <2>1, <2>2, PTL DEF FairFinalizeTasks, FairProcessTasks
-<1>3. ASSUME NEW t \in Task, NEW o \in Object
+<1>3. ASSUME NEW t, t \in Task, NEW o, o \in Object
       PROVE  /\ WF_vars(StageForTarget(t, o)) <=> FairStageForTarget(t, o)
              /\ WF_vars(AssignForTarget(t, o)) <=> FairAssignForTarget(t, o)
     <2>1. (ENABLED <<StageForTarget(t, o)>>_vars)
@@ -559,7 +559,7 @@ LEMMA LemFairnessEnabledFree ==
  * Rule: SF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveT1SFProcessTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairProcessTasks(t) => T1!FairProcessTasks(t)
 <1>1. <<ProcessTasks({t})>>_vars => <<T1!ProcessTasks({t})>>_T1!vars
     BY DEF ProcessTasks, vars, T1!vars
@@ -580,7 +580,7 @@ LEMMA LemPreserveT1SFProcessTasks ==
  * stays finalized, by the fairness of its finalization.
  *)
 LEMMA LemPreserveT1WFFinalizeTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ FairFinalizeTasks(t)
@@ -672,7 +672,7 @@ IsOpenNodeP(n) == IsOpenNode(n)'
  * source, so it is empty and the target is not registered.
  *)
 LEMMA LemPreserveO1WFFinalizeObjects ==
-    ASSUME NEW o \in Object
+    ASSUME NEW o, o \in Object
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Object : FairFinalizeObjects(x)
@@ -714,47 +714,47 @@ LEMMA LemPreserveO1WFFinalizeObjects ==
         BY <1>1, <1>3, <2>1 DEF DirectedGraphOf, Inv, TypeOk
 <1>4. H /\ <>[](o \in objectTargets)
       => [](\A x \in Task \union Object : ~ Stuck(x))
-    <2>1. ASSUME NEW x \in Object
+    <2>1. ASSUME NEW x, x \in Object
           PROVE  H => ~ Stuck(x)
         <3>1. Inv /\ IsSource(x) => EnabledFinalizeObjects(x) /\ IsOpenNode(x)
-            BY <1>3 DEF DepsCompliant, EnabledFinalizeObjects, FinalizedObject,
-                GraphStateIntegrity, Inv, IsBipartiteWithPartitions, IsDDGraph,
-                IsOpenNode, O1State, Predecessor, RegisteredObject, TypeOk,
-                UnknownObject
+            BY <1>3, <2>1 DEF DepsCompliant, EnabledFinalizeObjects,
+                FinalizedObject, GraphStateIntegrity, Inv,
+                IsBipartiteWithPartitions, IsDDGraph, IsOpenNode, O1State,
+                Predecessor, RegisteredObject, TypeOk, UnknownObject
         <3>2. <<FinalizeObjects({x})>>_vars => ~ IsOpenNode(x)'
-            BY DEF FinalizedObject, FinalizeObjects, O1!FinalizeObjects,
+            BY <2>1 DEF FinalizedObject, FinalizeObjects, O1!FinalizeObjects,
                 IsOpenNode, vars
         <3>3. H => FairFinalizeObjects(x)
-            OBVIOUS
+            BY <2>1
         <3>. QED
             BY <3>1, <3>2, <3>3, PTL DEF FairFinalizeObjects, Stuck
-    <2>2. ASSUME NEW t \in Task
+    <2>2. ASSUME NEW t, t \in Task
           PROVE  H /\ <>[](o \in objectTargets) => ~ Stuck(t)
         <3>1. H => /\ FairProcessTasks(t)
                    /\ FairFinalizeTasks(t)
                    /\ FairStageForTarget(t, o)
                    /\ FairAssignForTarget(t, o)
-            OBVIOUS
+            BY <2>2
         <3>2. Inv /\ IsSource(t)
               => /\ ~ (t \in UnknownTask)
                  /\ ~ (t \in FinalizedTask)
                  /\ t \in OA(o).node
                  /\ Predecessor(deps, t) \subseteq FinalizedObject
-            BY <1>3 DEF DepsCompliant, FinalizedTask, GraphStateIntegrity, Inv,
-                IsBipartiteWithPartitions, IsDDGraph, IsOpenNode, Predecessor,
-                Source
+            BY <1>3, <2>2 DEF DepsCompliant, FinalizedTask, GraphStateIntegrity,
+                Inv, IsBipartiteWithPartitions, IsDDGraph, IsOpenNode,
+                Predecessor, Source
         <3>3. /\ <<StageForTarget(t, o)>>_vars => ~ (t \in RegisteredTask)'
               /\ <<AssignForTarget(t, o)>>_vars => ~ (t \in StagedTask)'
             BY DEF AssignForTarget, AssignTasks, T1!AssignTasks, RegisteredTask,
                 StagedTask, StageForTarget, StageTasks, T1!StageTasks, vars
         <3>. QED
-            BY <3>1, <3>2, <3>3, T1!LemEventualStability, LemNextSimulateT1Next,
-                LemPreserveT1SFProcessTasks, LemPreserveT1WFFinalizeTasks,
-                LemT1Assumptions, PTL DEF EnabledAssignForTarget,
-                EnabledStageForTarget, FairAssignForTarget, FairStageForTarget,
-                FinalizedTask, T1!FinalizedTask, Inv, RegisteredTask,
-                T1!RegisteredTask, StagedTask, T1!StagedTask, Stuck,
-                UnknownTask, T1!UnknownTask
+            BY <2>2, <3>1, <3>2, <3>3, T1!LemEventualStability,
+                LemNextSimulateT1Next, LemPreserveT1SFProcessTasks,
+                LemPreserveT1WFFinalizeTasks, LemT1Assumptions, PTL DEF
+                EnabledAssignForTarget, EnabledStageForTarget,
+                FairAssignForTarget, FairStageForTarget, FinalizedTask,
+                T1!FinalizedTask, Inv, RegisteredTask, T1!RegisteredTask,
+                StagedTask, T1!StagedTask, Stuck, UnknownTask, T1!UnknownTask
     <2>. SUFFICES ASSUME NEW x \in Task \union Object
                   PROVE  H /\ <>[](o \in objectTargets) => [] ~ Stuck(x)
         OBVIOUS
@@ -767,7 +767,7 @@ LEMMA LemPreserveO1WFFinalizeObjects ==
       /\ [][FALSE]_S
       /\ \A x \in Task \union Object : ~ Stuck(x)
       => [](\A x \in Task \union Object : ~ IsSource(x))
-    <2>. SUFFICES ASSUME NEW x \in Task \union Object
+    <2>. SUFFICES ASSUME NEW x, x \in Task \union Object
                   PROVE  /\ []Inv
                          /\ [][Next]_vars
                          /\ [][FALSE]_S
@@ -930,7 +930,7 @@ THEOREM ThmPermanentFinalizedSource == Spec => PermanentFinalizedSource
     BY LemInv, LemPermanentFinalizedSource, PTL DEF Spec
 
 THEOREM ThmImmutableTaskDependencies == Spec => ImmutableTaskDependencies
-<1>. SUFFICES ASSUME NEW t \in Task
+<1>. SUFFICES ASSUME NEW t, t \in Task
               PROVE  Spec
                      => [](t \notin UnknownTask
                            => [][/\ Predecessor(deps, t)

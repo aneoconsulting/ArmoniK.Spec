@@ -428,10 +428,19 @@ LEMMA LemAttemptsWithinMaxRetries ==
                 <5>. PICK s \in T : nextAttemptOf'[s] = t
                     BY <4>1, LemRetryLinks
                 <5>1. TaskAttempts(t)' \subseteq Chain(s)
-                    BY <4>1, LemNextAttemptsFirstStep, LemRetryClosure,
-                        LemRetryLinks, TransitiveClosureChopLast
-                        DEF NextAttemptOfRel, NextAttempts, PreviousAttempts,
-                        TaskAttempts, TCNextAttemptOfRel
+                    <6>1. PreviousAttempts(t)' \subseteq Chain(s)
+                        BY <4>1, LemRetryClosure, LemRetryLinks,
+                            TransitiveClosureChopLast
+                            DEF NextAttemptOfRel, PreviousAttempts,
+                            TCNextAttemptOfRel
+                    <6>2. NextAttempts(t)' = {}
+                        <7>1. \A y \in Task : <<t, y>> \notin TCNextAttemptOfRel
+                            BY <4>1, LemNextAttemptsFirstStep, LemRetryLinks
+                        <7>. QED
+                            BY <4>1, <7>1, LemRetryClosure, LemRetryLinks
+                                DEF NextAttempts, PreviousAttempts
+                    <6>. QED
+                        BY <6>1, <6>2 DEF TaskAttempts
                 <5>. QED
                     BY <3>1, <5>1, FS_CardinalityType, FS_Subset
             <4>2. CASE t \notin U /\ \E s \in T : t \in Chain(s)
@@ -453,10 +462,17 @@ LEMMA LemAttemptsWithinMaxRetries ==
                     <6>1. \A r \in T : r \in TaskAttempts(t) \union {t} => r = s
                         BY <5>1, LemNextAttemptsFirstStep
                             DEF LinkedTask, PreviousAttempts, SetTaskRetries
-                    <6>. QED
-                        BY <3>2, <4>2, <5>1, <6>1, LemRetryClosure
+                    <6>2. PreviousAttempts(t)' \subseteq Chain(s) \ {t}
+                        BY <3>2, <4>2, <5>1
+                            DEF PreviousAttempts, TaskAttempts,
+                            TaskAttemptsIntegrity
+                    <6>3. NextAttempts(t)'
+                          \subseteq (Chain(s) \ {t}) \union {nextAttemptOf'[s]}
+                        BY <4>2, <5>1, <6>1, LemRetryClosure
                             DEF LinkedTask, NextAttempts, PreviousAttempts,
                             TaskAttempts, TaskAttemptsIntegrity
+                    <6>. QED
+                        BY <6>2, <6>3 DEF TaskAttempts
                 <5>3. LET C == (Chain(s) \ {t}) \union {nextAttemptOf'[s]}
                       IN  IsFiniteSet(C) /\ Cardinality(C) <= MaxRetries
                     BY <3>1, FS_AddElement, FS_CardinalityType, FS_RemoveElement
@@ -602,7 +618,7 @@ LEMMA LemFairnessEnabledFree ==
             /\ FairCompleteTasks(t)
             /\ FairAbortTasks(t)
             /\ FairRetryTasks(t)
-<1>. SUFFICES ASSUME NEW t \in Task
+<1>. SUFFICES ASSUME NEW t, t \in Task
               PROVE  /\ WF_vars(\E u \in Task : SetTaskRetries({t}, {u}))
                         <=> FairSetTaskRetries(t)
                      /\ WF_vars(RegisterTasks({nextAttemptOf[t]}))
@@ -721,7 +737,7 @@ LEMMA LemFairnessEnabledFree ==
  * Rule: SF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveT1SFProcessTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairProcessTasks(t) => T1!FairProcessTasks(t)
 <1>1. <<ProcessTasks({t}) /\ t \in SucceededTask'>>_vars
       => <<T1!ProcessTasks({t})>>_T1!vars
@@ -741,7 +757,7 @@ LEMMA LemPreserveT1SFProcessTasks ==
  * Rule: WF1 on SetTaskRetries({t}, {u}).
  *)
 LEMMA LemFailedTaskEventuallyLinked ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  []Inv /\ [][Next]_vars /\ FairSetTaskRetries(t)
            => t \in FailedTask \ LinkedTask
               ~> t \in FailedTask /\ nextAttemptOf[t] \in UnknownTask
@@ -769,7 +785,7 @@ LEMMA LemFailedTaskEventuallyLinked ==
  * discarded, WF1 on StageTasks({nextAttemptOf[t]}).
  *)
 LEMMA LemFailedTaskEventualRetry ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ FairSetTaskRetries(t)
@@ -811,7 +827,7 @@ LEMMA LemFailedTaskEventualRetry ==
  * WF1 on RetryTasks({t}).
  *)
 LEMMA LemEventualFinalizationFailed ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ FairSetTaskRetries(t)
@@ -851,7 +867,7 @@ LEMMA LemEventualFinalizationFailed ==
  * discarded one; a failed task by LemEventualFinalizationFailed.
  *)
 LEMMA LemEventualFinalization ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ FairSetTaskRetries(t)
@@ -883,7 +899,7 @@ LEMMA LemEventualFinalization ==
  * or aborted one, where the finalization of Task1 is disabled.
  *)
 LEMMA LemPreserveT1WFFinalizeTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ FairSetTaskRetries(t)
@@ -909,7 +925,7 @@ LEMMA LemPreserveT1WFFinalizeTasks ==
  * (3).
  *)
 LEMMA LemAttemptsEventualStability ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  []Inv /\ [][Next]_vars => AttemptsEventualStability!At(t)
 (* tlapm: TL_EventualConstancyIn is cited at its parameter names D, v. *)
 <1>. PICK D : D = {A \in SUBSET Task :
@@ -957,7 +973,7 @@ LEMMA LemAttemptsEventualStability ==
  * state.
  *)
 LEMMA LemEventualStability ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ FairSetTaskRetries(t)
@@ -1028,7 +1044,7 @@ LEMMA LemEventualQuiescence ==
       /\ <>[][NoUserAction]_vars
       => <>[](\A x \in Task : ~ (nextAttemptOf[x] \in UnknownTask))
     (* tlapm: above the DEFINE of S and G, as its own proof defines them. *)
-    <2>1. ASSUME NEW t \in Task
+    <2>1. ASSUME NEW t, t \in Task
           PROVE  []Inv /\ [][Next]_vars /\ Fair => <>[]Settled(t)
         <3>1. []Inv /\ [][Next]_vars => <>[][FALSE]_(TaskAttempts(t))
             <4>1. ASSUME NEW S
@@ -1040,14 +1056,14 @@ LEMMA LemEventualQuiescence ==
                 <5>. QED
                     BY <5>1, PTL
             <4>. QED
-                BY <4>1, LemAttemptsEventualStability, Isa
+                BY <2>1, <4>1, LemAttemptsEventualStability, Isa
                     DEF AttemptsEventualStability
         (* tlapm: TL_EventuallyAlwaysForallStationary is cited at its
            parameter names S, G, x. *)
         <3>. DEFINE S == TaskAttempts(t) \union {t}
                     G(x) == ~ (nextAttemptOf[x] \in UnknownTask)
         <3>2. Inv => IsFiniteSet(S)
-            BY FS_AddElement DEF FiniteTaskAttempts, Inv
+            BY <2>1, FS_AddElement DEF FiniteTaskAttempts, Inv
         <3>3. [FALSE]_(TaskAttempts(t)) => [FALSE]_S
             OBVIOUS
         <3>4. []Inv /\ [][Next]_vars /\ Fair => \A x : <>[](x \in S => G(x))
@@ -1073,7 +1089,8 @@ LEMMA LemEventualQuiescence ==
                         DEF EnabledRegisterTasks, FairRegisterTasks
             <4>2. CASE x \notin Task
                 <5>1. ~ (x \in S)
-                    BY <4>2 DEF NextAttempts, PreviousAttempts, TaskAttempts
+                    BY <2>1, <4>2 DEF NextAttempts, PreviousAttempts,
+                        TaskAttempts
                 <5>. QED
                     BY <5>1, PTL
             <4>. QED
@@ -1231,7 +1248,7 @@ THEOREM ThmPermanentFinalization == Spec => PermanentFinalization
     BY LemPermanentFinalization, PTL DEF Spec
 
 THEOREM ThmPermanentOutcome == Spec => PermanentOutcome
-<1>. SUFFICES ASSUME NEW t \in Task
+<1>. SUFFICES ASSUME NEW t, t \in Task
               PROVE  Spec
                      => /\ [](t \in SucceededTask
                               => [](t \in SucceededTask \union CompletedTask))

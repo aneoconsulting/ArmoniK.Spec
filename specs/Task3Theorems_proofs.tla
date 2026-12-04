@@ -147,10 +147,22 @@ LEMMA LemChainIdStable ==
                             => ss \in TCNextAttemptOfRel /\ ss[1] \notin U}
         <3>3. TCNextAttemptOfRel' \subseteq W
             <4>1. NextAttemptOfRel' \intersect (Task \X Task) \subseteq W
-                BY <3>1, Assumptions, TransitiveClosureThm
-                    DEF Bijection, FailedTask, Injection, LinkedTask,
-                    NextAttemptOfRel, RetriedTask, SetTaskRetries,
-                    TCNextAttemptOfRel, UnknownTask
+                <5>. SUFFICES ASSUME NEW x \in Task, NEW y \in Task,
+                                     nextAttemptOf'[x] = y, y \notin U
+                              PROVE  /\ <<x, y>> \in TCNextAttemptOfRel
+                                     /\ x \notin U
+                    BY DEF NextAttemptOfRel
+                <5>1. x \notin T /\ nextAttemptOf[x] = y
+                    BY <3>1 DEF Bijection, Injection, SetTaskRetries
+                <5>2. <<x, y>> \in TCNextAttemptOfRel
+                    BY <5>1, TransitiveClosureThm
+                        DEF NextAttemptOfRel, TCNextAttemptOfRel
+                <5>3. x \notin U
+                    BY <3>1, <5>1, Assumptions
+                        DEF FailedTask, LinkedTask, RetriedTask, SetTaskRetries,
+                        UnknownTask
+                <5>. QED
+                    BY <5>2, <5>3
             <4>. QED
                 BY <4>1, TCTCTC, TransitiveClosureMinimal
                     DEF IsTransitivelyClosedOn, TCNextAttemptOfRel
@@ -499,7 +511,7 @@ LEMMA LemFairnessEnabledFree ==
             /\ FairPauseTasks(t)
             /\ FairResumeTasks(t)
             /\ FairDiscardOnCancel(t)
-<1>. SUFFICES ASSUME NEW t \in Task
+<1>. SUFFICES ASSUME NEW t, t \in Task
               PROVE  /\ WF_vars(\E u \in Task : SetTaskRetries({t}, {u}))
                         <=> FairSetTaskRetries(t)
                      /\ WF_vars(RegisterTasks({nextAttemptOf[t]}))
@@ -632,7 +644,7 @@ LEMMA LemFairnessEnabledFree ==
  * Rule: WF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveT2WFSetTaskRetries ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairSetTaskRetries(t) => T2!FairSetTaskRetries(t)
 <1>1. <<\E u \in Task : SetTaskRetries({t}, {u})>>_vars
       => <<\E u \in Task : T2!SetTaskRetries({t}, {u})>>_T2!vars
@@ -650,7 +662,7 @@ LEMMA LemPreserveT2WFSetTaskRetries ==
  * Rule: WF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveT2WFRegisterTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairRegisterTasks(t) => T2!FairRegisterTasks(t)
 <1>1. <<RegisterTasks({nextAttemptOf[t]})>>_vars
       => <<T2!RegisterTasks({nextAttemptOf[t]})>>_T2!vars
@@ -668,7 +680,7 @@ LEMMA LemPreserveT2WFRegisterTasks ==
  * Rule: WF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveT2WFStageTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairStageTasks(t) => T2!FairStageTasks(t)
 <1>1. <<StageTasks({nextAttemptOf[t]})>>_vars
       => <<T2!StageTasks({nextAttemptOf[t]})>>_T2!vars
@@ -686,7 +698,7 @@ LEMMA LemPreserveT2WFStageTasks ==
  * Rule: SF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveT2SFProcessTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairProcessTasks(t) => T2!FairProcessTasks(t)
 <1>1. <<ProcessTasks({t}) /\ t \in SucceededTask'>>_vars
       => <<T2!ProcessTasks({t}) /\ t \in T2!SucceededTask'>>_T2!vars
@@ -704,7 +716,7 @@ LEMMA LemPreserveT2SFProcessTasks ==
  * Rule: WF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveT2WFCompleteTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairCompleteTasks(t) => T2!FairCompleteTasks(t)
 <1>1. <<CompleteTasks({t})>>_vars => <<T2!CompleteTasks({t})>>_T2!vars
     BY LemCompleteTasksSimulateT2CompleteTasks DEF T2!CompleteTasks,
@@ -721,7 +733,7 @@ LEMMA LemPreserveT2WFCompleteTasks ==
  * Rule: WF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveT2WFAbortTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairAbortTasks(t) => T2!FairAbortTasks(t)
 <1>1. <<AbortTasks({t})>>_vars => <<T2!AbortTasks({t})>>_T2!vars
     BY LemAbortTasksSimulateT2AbortTasks DEF T2!AbortTasks,
@@ -738,7 +750,7 @@ LEMMA LemPreserveT2WFAbortTasks ==
  * Rule: WF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveT2WFRetryTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairRetryTasks(t) => T2!FairRetryTasks(t)
 <1>1. <<RetryTasks({t})>>_vars => <<T2!RetryTasks({t})>>_T2!vars
     BY LemRetryTasksSimulateT2RetryTasks DEF T2!FailedTask, T2!RetryTasks,
@@ -761,7 +773,7 @@ LEMMA LemPreserveT2WFRetryTasks ==
  * while the next attempt is not discarded.
  *)
 LEMMA LemFailedTaskEventualRetry ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ FairSetTaskRetries(t)
@@ -801,7 +813,7 @@ LEMMA LemFailedTaskEventualRetry ==
  * halted, or eventually stays staged or paused.
  *)
 LEMMA LemEventualStability ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ FairSetTaskRetries(t)
@@ -908,10 +920,23 @@ LEMMA LemEventualQuiescence ==
         <3>. QED
             BY <3>1, Isa DEF ChainId, Intends, IntentChainIds, KnownChainId,
                 PreviousAttempts
+    <2>3. CASE UNCHANGED vars
+        BY <2>2, <2>3 DEF Intent, PausedTask, StagedTask, vars
+    <2>4. CASE \E T \in SUBSET Task : PauseTasks(T) \/ ResumeTasks(T)
+        <3>. PICK T \in SUBSET Task : PauseTasks(T) \/ ResumeTasks(T)
+            BY <2>4
+        <3>1. S' \subseteq S
+            BY <1>5, <2>2 DEF Intends, Intent, IntentChainIds, Inv,
+                PausedTask, PauseTasks, RecordedIntent, ResumeTasks,
+                StagedTask, TypeOk
+        <3>2. UNCHANGED S => UNCHANGED vars
+            BY <1>5, <2>2 DEF Intends, Intent, IntentChainIds, Inv,
+                PausedTask, PauseTasks, RecordedIntent, ResumeTasks,
+                StagedTask, TypeOk, vars
+        <3>. QED
+            BY <3>1, <3>2
     <2>. QED
-        BY <1>5, <2>1, <2>2 DEF Intends, Intent, IntentChainIds, Inv,
-            PausedTask, PauseTasks, RecordedIntent, ResumeTasks, StagedTask,
-            TypeOk, vars
+        BY <2>1, <2>3, <2>4
 <1>. HIDE DEF S
 <1>. QED
     BY <1>1, <1>2, <1>3, <1>4, <1>5, T2!LemEventualQuiescence,
@@ -932,7 +957,7 @@ LEMMA LemEventualQuiescence ==
  * finalizations lifted from Task2.
  *)
 LEMMA LemIntentEventualAcknowledgment ==
-    ASSUME NEW t \in Task, NEW i \in Intent
+    ASSUME NEW t, t \in Task, NEW i, i \in Intent
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Task : FairRegisterTasks(x)
@@ -971,7 +996,7 @@ LEMMA LemIntentEventualAcknowledgment ==
           => [](\A x \in Task :
                     (t \in UnknownTask /\ nextAttemptOf[x] = t)
                     => <>(t \in RegisteredTask))
-        <3>1. ASSUME NEW x \in Task
+        <3>1. ASSUME NEW x, x \in Task
               PROVE  [][Next]_vars /\ FairRegisterTasks(x)
                      => []((t \in UnknownTask /\ nextAttemptOf[x] = t)
                            => <>(t \in RegisteredTask))
@@ -979,7 +1004,7 @@ LEMMA LemIntentEventualAcknowledgment ==
                   /\ [Next]_vars
                   => \/ (t \in UnknownTask /\ nextAttemptOf[x] = t)'
                      \/ (t \in RegisteredTask)'
-                BY Assumptions DEF AbortTasks, AssignedTask, AssignTasks,
+                BY <3>1, Assumptions DEF AbortTasks, AssignedTask, AssignTasks,
                     CompleteTasks, DiscardedTask, DiscardTasks, FailedTask,
                     HaltedTask, LinkedTask, Next, PausedTask, PauseTasks,
                     ProcessTasks, RegisteredTask, RegisterTasks, ReleaseTasks,
@@ -1133,7 +1158,7 @@ THEOREM ThmIntentIntegrity == Spec => []IntentIntegrity
 BY LemIntentIntegrity DEF Spec
 
 THEOREM ThmPermanentOutcome == Spec => PermanentOutcome
-<1>. SUFFICES ASSUME NEW t \in Task
+<1>. SUFFICES ASSUME NEW t, t \in Task
               PROVE  Spec
                      => /\ [](t \in SucceededTask
                               => [](t \in SucceededTask \union CompletedTask))

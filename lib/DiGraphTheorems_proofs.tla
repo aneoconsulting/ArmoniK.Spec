@@ -111,7 +111,13 @@ THEOREM DG_EmptyGraphProperties ==
 <1>1. DirectedCycle(EmptyGraph) = {}
     BY ElementOfSeq, EmptySeq DEF DirectedCycle, EmptyGraph, Path
 <1>2. \A G : IsDirectedGraph(G) => (G.node = {} <=> G = EmptyGraph)
-    BY DEF EmptyGraph, IsDirectedGraph
+    <2>. SUFFICES ASSUME NEW G, IsDirectedGraph(G)
+                  PROVE  G.node = {} <=> G = EmptyGraph
+        OBVIOUS
+    <2>1. G.node = {} => G.edge = {}
+        BY DEF IsDirectedGraph
+    <2>. QED
+        BY <2>1 DEF EmptyGraph, IsDirectedGraph
 <1>. QED
     BY <1>1, <1>2 DEF DirectedGraphOf, EmptyGraph, HasDirectedCycle,
         IsBipartiteWithPartitions, IsDag, IsDirectedGraph, Predecessor, Sink,
@@ -162,7 +168,10 @@ THEOREM DG_TrivialPath ==
               <=> (m \in G.node /\ n \in G.node /\ <<m, n>> \in G.edge)
 <1>1. <<m, n>> \in Path(G)
       <=> (m \in G.node /\ n \in G.node /\ <<m, n>> \in G.edge)
-    BY ElementOfSeq, IsASeq DEF Path
+    <2>1. <<m, n>> \in Seq(G.node) <=> m \in G.node /\ n \in G.node
+        BY ElementOfSeq, IsASeq
+    <2>. QED
+        BY <2>1 DEF Path
 <1>. QED
     BY <1>1, ElementOfSeq, EmptySingletonIsInjective, IsASeq DEF Path,
         SimplePath
@@ -497,8 +506,12 @@ THEOREM DG_DagNoBackEdge ==
 <1>2. c \in DirectedCycle(G)
     <2>1. <<b, a>> \in Path(G)
         BY DG_TrivialPath DEF IsDag, IsDirectedGraph
+    <2>2. /\ c \in Path(G)
+          /\ Len(c) = Len(s) + 1
+          /\ c[1] = a /\ c[Len(c)] = a
+        BY <1>1, <2>1, DG_PathConcat, DG_SimplePathIsSeq
     <2>. QED
-        BY <1>1, <2>1, DG_PathConcat, DG_SimplePathIsSeq DEF DirectedCycle
+        BY <1>1, <2>2, DG_SimplePathIsSeq DEF DirectedCycle
 <1>. QED
     BY <1>2 DEF HasDirectedCycle, IsDag
 
@@ -656,12 +669,33 @@ THEOREM DG_AreConnectedInMCEquiv ==
                       /\ \A i \in 2..(Len(p) - 1) : p[i] \in N
                 BY <3>2 DEF WalkThrough
             <4>2. Len(p) \in 1..2
-                BY <2>1, <4>1, EmptySeq, LenProperties DEF Path
+                <5>1. p \in Seq(G.node) /\ p /= << >>
+                    BY <4>1 DEF Path
+                <5>2. Len(p) >= 1
+                    BY <5>1, EmptySeq, LenProperties
+                <5>3. Len(p) <= 2
+                    <6>1. ~ (2 \in 2..(Len(p) - 1))
+                        BY <2>1, <4>1
+                    <6>. QED
+                        BY <5>1, <6>1, LenProperties
+                <5>. QED
+                    BY <5>1, <5>2, <5>3, LenProperties
             <4>. QED
                 BY <4>1, <4>2 DEF Path
         <3>3. ASSUME a = b \/ <<a, b>> \in G.edge
               PROVE  WalkThrough(N, a, b)
-            BY <3>3, DG_TrivialPath DEF WalkThrough
+            <4>1. CASE a = b
+                <5>1. <<a>> \in Path(G)
+                    BY DG_TrivialPath
+                <5>. QED
+                    BY <4>1, <5>1 DEF WalkThrough
+            <4>2. CASE <<a, b>> \in G.edge
+                <5>1. <<a, b>> \in Path(G)
+                    BY <4>2, DG_TrivialPath
+                <5>. QED
+                    BY <5>1 DEF WalkThrough
+            <4>. QED
+                BY <3>3, <4>1, <4>2
         <3>. QED
             BY <3>1, <3>2, <3>3
     <2>2. CASE N /= {}
@@ -786,11 +820,23 @@ THEOREM DG_HasDirectedCycleMCEquiv ==
     <2>2. /\ s \in Path(G)
           /\ s[1] = p[1] /\ s[Len(s)] = p[Len(p) - 1]
           /\ <<p[Len(p) - 1], p[1]>> \in G.edge
-        <3>1. /\ s \in Seq(G.node) /\ Len(s) = Len(p) - 1
+        <3>1. /\ Len(p) \in Nat
+              /\ s \in Seq(G.node) /\ Len(s) = Len(p) - 1
               /\ \A i \in 1..(Len(p) - 1) : s[i] = p[i]
             BY <2>1, ElementOfSeq, LenProperties, SubSeqProperties DEF Path
-        <3>. QED
+        <3>2. s \in Path(G)
             BY <2>1, <3>1, EmptySeq, LenProperties DEF Path
+        <3>3. <<p[Len(p) - 1], p[1]>> \in G.edge
+            <4>1. \A i \in 1..(Len(p) - 1) : <<p[i], p[i + 1]>> \in G.edge
+                BY <2>1 DEF Path
+            <4>2. Len(p) - 1 \in 1..(Len(p) - 1) /\ (Len(p) - 1) + 1 = Len(p)
+                BY <2>1, <3>1
+            <4>3. <<p[Len(p) - 1], p[(Len(p) - 1) + 1]>> \in G.edge
+                BY <4>1, <4>2
+            <4>. QED
+                BY <2>1, <4>2, <4>3
+        <3>. QED
+            BY <2>1, <3>1, <3>2, <3>3
     <2>3. AreConnectedIn(G, p[1], p[Len(p) - 1])
         BY <2>2, DG_PathHasSimplePath DEF AreConnectedIn
     <2>4. AreConnectedIn(G, p[Len(p) - 1], p[1])

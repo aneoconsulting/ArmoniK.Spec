@@ -219,7 +219,7 @@ BY LemG1GraphInvariants DEF IsBipartiteWithPartitions, IsDDGraph,
  * node (1).
  *)
 LEMMA LemUpstreamStabilizationNodeSets ==
-    ASSUME NEW o \in Object
+    ASSUME NEW o, o \in Object
     PROVE  UpstreamStabilization!At(o)
            => <>[][(OA(o).node)' \subseteq OA(o).node]_vars
 <1>1. [OA(o)' \in DirectedSubgraph(OA(o))]_(OA(o))
@@ -763,10 +763,39 @@ LEMMA LemGraphStateIntegrity == Init /\ [][Next]_vars => []GraphStateIntegrity
                 <5>3. nextAttemptOf[w] \in G.node
                       => /\ (nextAttemptOf[w] \in Predecessor(deps, o))'
                          /\ CanProduce(nextAttemptOf[w])'
-                    BY <2>1, <5>1, <5>2, Assumptions DEF AbortedTask,
-                        CompletedTask, DirectedGraphOf, FailedTask, GraphUnion,
-                        Predecessor, RegisterGraph, T2!RegisterTasks,
-                        RetriedTask, Successor, TypeOk
+                    <6>1. nextAttemptOf[w] \in G.node
+                          => /\ nextAttemptOf[w] \in Task
+                             /\ o \in Successor(G, nextAttemptOf[w])
+                        <7>1. nextAttemptOf[w] \in G.node
+                              => nextAttemptOf[w] \in Task
+                            <8>1. nextAttemptOf[w] \in Task \union {NULL}
+                                BY <5>2 DEF TypeOk
+                            <8>2. G.node \subseteq Task \union Object
+                                BY DEF DirectedGraphOf
+                            <8>. QED
+                                BY <8>1, <8>2, Assumptions
+                        <7>2. o \in Successor(deps, w)
+                            BY <2>1, <5>1 DEF Predecessor, Successor
+                        <7>3. /\ nextAttemptOf[w] /= NULL
+                              /\ nextAttemptOf[w] \in G.node
+                              => Successor(G, nextAttemptOf[w])
+                                 = Successor(deps, w)
+                            BY <5>2 DEF RegisterGraph
+                        <7>. QED
+                            BY <7>1, <7>2, <7>3, Assumptions
+                    <6>2. nextAttemptOf[w] \in G.node
+                          => (nextAttemptOf[w] \in Predecessor(deps, o))'
+                        <7>1. /\ deps' = GraphUnion(deps, G)
+                              /\ nextAttemptOf' = nextAttemptOf
+                            BY DEF RegisterGraph, T2!RegisterTasks
+                        <7>. QED
+                            BY <6>1, <7>1 DEF GraphUnion, Predecessor, Successor
+                    <6>3. nextAttemptOf[w] \in G.node
+                          => CanProduce(nextAttemptOf[w])'
+                        BY <6>1 DEF AbortedTask, CompletedTask, FailedTask,
+                            RegisterGraph, T2!RegisterTasks, RetriedTask
+                    <6>. QED
+                        BY <6>2, <6>3
                 <5>. QED
                     BY <5>1, <5>2, <5>3 DEF AbortedTask, CompletedTask,
                         FailedTask, RegisterGraph, T2!RegisterTasks,
@@ -774,14 +803,27 @@ LEMMA LemGraphStateIntegrity == Init /\ [][Next]_vars => []GraphStateIntegrity
             <4>2. CASE ~ (o \in RegisteredObject /\ o \notin Source(deps))
                 <5>1. PICK w \in Predecessor(deps', o) : TRUE
                     BY <2>5 DEF RegisteredObject, Source, UnknownObject
-                <5>. QED
-                    BY <2>1, <4>2, <5>1, Assumptions DEF AbortedTask,
-                        CompletedTask, DirectedGraphOf, FailedTask,
-                        GraphStateIntegrity, GraphUnion,
-                        IsBipartiteWithPartitions, IsDDGraph, IsDirectedGraph,
-                        Predecessor, RegisteredObject, RegisterGraph,
-                        O2!RegisterObjects, T2!RegisterTasks, RetriedTask,
+                <5>2. Predecessor(deps, o) = {}
+                    BY <2>1, <4>2 DEF GraphStateIntegrity, Predecessor,
+                        RegisteredObject, RegisterGraph, O2!RegisterObjects,
                         Source, TypeOk, UnknownObject
+                <5>3. w \in G.node /\ w \in Task
+                    <6>1. <<w, o>> \in G.edge
+                        BY <2>1, <5>1, <5>2 DEF GraphUnion, Predecessor,
+                            RegisterGraph
+                    <6>2. w \in G.node
+                        BY <6>1 DEF DirectedGraphOf, IsDirectedGraph
+                    <6>3. w \in Task
+                        BY <6>1, Assumptions DEF GraphUnion,
+                            IsBipartiteWithPartitions, IsDDGraph, RegisterGraph
+                    <6>. QED
+                        BY <6>2, <6>3
+                <5>4. CanProduce(w)'
+                    BY <5>3 DEF AbortedTask, CompletedTask, FailedTask,
+                        RegisterGraph, T2!RegisterTasks, RetriedTask,
+                        UnknownTask
+                <5>. QED
+                    BY <5>1, <5>4
             <4>. QED
                 BY <4>1, <4>2
         <3>2. CASE ~ \E G \in DirectedGraphOf(Task \union Object) :
@@ -1324,7 +1366,7 @@ LEMMA LemFairnessEnabledFree ==
                /\ FairRetryTasks(t)
         /\ \A t \in Task, o \in Object :
                FairDiscardOnAbortedInput(t, o) /\ FairAssignForTarget(t, o)
-<1>1. ASSUME NEW o \in Object
+<1>1. ASSUME NEW o, o \in Object
       PROVE  /\ WF_vars(CompleteObjects({o})) <=> FairCompleteObjects(o)
              /\ WF_vars(AbortObjects({o})) <=> FairAbortObjects(o)
     <2>1. (ENABLED <<CompleteObjects({o})>>_vars) <=> EnabledCompleteObjects(o)
@@ -1335,7 +1377,7 @@ LEMMA LemFairnessEnabledFree ==
             EnabledAbortObjects, RegisteredObject, vars
     <2>. QED
         BY <2>1, <2>2, PTL DEF FairAbortObjects, FairCompleteObjects
-<1>2. ASSUME NEW t \in Task
+<1>2. ASSUME NEW t, t \in Task
       PROVE  /\ WF_vars(\E u \in Task : SetTaskRetries({t}, {u}))
                 <=> FairSetTaskRetries(t)
              /\ WF_vars(RegisterGraph(RetrySubgraph(deps, t,
@@ -1375,7 +1417,8 @@ LEMMA LemFairnessEnabledFree ==
                           /\ [x \in Task |->
                               IF x \in {t} THEN g[x] ELSE nextAttemptOf[x]]
                               /= nextAttemptOf
-                        BY DEF Bijection, Injection, IsInjective, Surjection
+                        BY <1>2 DEF Bijection, Injection, IsInjective,
+                            Surjection
                     <6>. QED
                         BY <3>2, <6>1, LemT2Bridges DEF EnabledSetTaskRetries,
                             SetTaskRetries, T2!SetTaskRetries, UnknownTask, vars
@@ -1484,7 +1527,7 @@ LEMMA LemFairnessEnabledFree ==
             BY <3>1, PTL DEF FairRetryTasks
     <2>. QED
         BY <2>1, <2>2, <2>3, <2>4, <2>5, <2>6, <2>7, Isa
-<1>3. ASSUME NEW t \in Task, NEW o \in Object
+<1>3. ASSUME NEW t, t \in Task, NEW o, o \in Object
       PROVE  /\ WF_vars(DiscardOnAbortedInput(t, o))
                 <=> FairDiscardOnAbortedInput(t, o)
              /\ WF_vars(AssignForTarget(t, o)) <=> FairAssignForTarget(t, o)
@@ -1514,7 +1557,7 @@ LEMMA LemFairnessEnabledFree ==
  * Rule: SF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveG1SFProcessTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairProcessTasks(t) => G1!FairProcessTasks(t)
 <1>1. <<ProcessTasks({t}) /\ t \in SucceededTask'>>_vars
       => <<G1!ProcessTasks({t})>>_G1!vars
@@ -1536,7 +1579,7 @@ LEMMA LemPreserveG1SFProcessTasks ==
  * target 'o' and has no aborted input.
  *)
 LEMMA LemPreserveG1WFStageForTarget ==
-    ASSUME NEW t \in Task, NEW o \in Object
+    ASSUME NEW t, t \in Task, NEW o, o \in Object
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ FairStageTasks(t)
@@ -1581,7 +1624,7 @@ LEMMA LemPreserveG1WFStageForTarget ==
  * Rule: WF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveG1WFAssignForTarget ==
-    ASSUME NEW t \in Task, NEW o \in Object
+    ASSUME NEW t, t \in Task, NEW o, o \in Object
     PROVE  []Inv /\ FairAssignForTarget(t, o) => G1!FairAssignForTarget(t, o)
 <1>1. TypeOk /\ <<AssignForTarget(t, o)>>_vars
       => <<G1!AssignForTarget(t, o)>>_G1!vars
@@ -1601,7 +1644,7 @@ LEMMA LemPreserveG1WFAssignForTarget ==
  * Rule: WF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveT2WFSetTaskRetries ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairSetTaskRetries(t) => T2!FairSetTaskRetries(t)
 <1>1. <<\E u \in Task : SetTaskRetries({t}, {u})>>_vars
       => <<\E u \in Task : T2!SetTaskRetries({t}, {u})>>_T2!vars
@@ -1625,7 +1668,7 @@ LEMMA LemPreserveT2WFSetTaskRetries ==
  * enabled while it is unknown, and registers it.
  *)
 LEMMA LemPreserveT2WFRegisterTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  []Inv /\ FairRegisterRetryGraph(t) => T2!FairRegisterTasks(t)
 <1>1. []Inv /\ FairRegisterRetryGraph(t)
       => (nextAttemptOf[t] \in UnknownTask
@@ -1708,7 +1751,7 @@ LEMMA LemPreserveT2WFRegisterTasks ==
  * condition that the next attempt is 'c', which persists once set.
  *)
 LEMMA LemPreserveT2WFStageTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Task : FairStageTasks(x)
@@ -1771,7 +1814,7 @@ LEMMA LemPreserveT2WFStageTasks ==
  * Rule: SF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveT2SFProcessTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairProcessTasks(t) => T2!FairProcessTasks(t)
 <1>1. <<ProcessTasks({t}) /\ t \in SucceededTask'>>_vars
       => <<T2!ProcessTasks({t}) /\ t \in T2!SucceededTask'>>_T2!vars
@@ -1790,7 +1833,7 @@ LEMMA LemPreserveT2SFProcessTasks ==
  * Rule: WF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveT2WFRetryTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairRetryTasks(t) => T2!FairRetryTasks(t)
 <1>1. <<RetryTasks({t})>>_vars => <<T2!RetryTasks({t})>>_T2!vars
     BY LemRetryTasksSimulateT2RetryTasks DEF RetryTasks, vars, T2!vars
@@ -1809,7 +1852,7 @@ LEMMA LemPreserveT2WFRetryTasks ==
  * conditions Graph2 preserves.
  *)
 LEMMA LemT2EventualFinalizationFailed ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ FairSetTaskRetries(t)
@@ -1836,7 +1879,7 @@ BY T2!LemEventualFinalizationFailed, LemNextSimulateT2Next,
  * and stays so (3).
  *)
 LEMMA LemNoFailedProducersUnderQuiescence ==
-    ASSUME NEW o \in Object
+    ASSUME NEW o, o \in Object
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Task :
@@ -1875,10 +1918,10 @@ LEMMA LemNoFailedProducersUnderQuiescence ==
 (* tlapm: a temporal formula under a binder needs a hidden name. *)
 <1>. HIDE DEF Stays
 <1>3. H => \A x : Stays(x)
-    <2>1. ASSUME NEW t \in Task
+    <2>1. ASSUME NEW t, t \in Task
           PROVE  H => Stays(t)
         <3>1. H => (t \in FailedTask ~> t \in RetriedTask)
-            BY LemT2EventualFinalizationFailed
+            BY <2>1, LemT2EventualFinalizationFailed
         <3>2. Inv /\ t \in RetriedTask /\ [Next]_vars => (t \in RetriedTask)'
             BY LemT2TaskStateStable DEF Inv, RetriedTask
         <3>3. t \in RetriedTask => G(t)
@@ -1921,7 +1964,7 @@ LEMMA LemNoFailedProducersUnderQuiescence ==
  * eventually stays succeeded, discarded or neither.
  *)
 LEMMA LemCompleteAbortTasksEventuallyEnabled ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Object : FairCompleteObjects(x) /\ FairAbortObjects(x)
@@ -1967,7 +2010,7 @@ LEMMA LemCompleteAbortTasksEventuallyEnabled ==
 (* tlapm: a temporal formula under a binder needs a hidden name. *)
 <1>. HIDE DEF Stays
 <1>3. H /\ Outcome => \A x : Stays(x)
-    <2>1. ASSUME NEW o \in Object
+    <2>1. ASSUME NEW o, o \in Object
           PROVE  H /\ Outcome => Stays(o)
         <3>. DEFINE Done ==
                         \A x \in Predecessor(deps, o) \ {t} :
@@ -1987,7 +2030,7 @@ LEMMA LemCompleteAbortTasksEventuallyEnabled ==
                 DirectedGraphOf, GraphStateIntegrity, Inv, IsDirectedGraph,
                 O2State, Predecessor, RegisteredObject, TypeOk, UnknownObject
         <3>4. H => FairCompleteObjects(o) /\ FairAbortObjects(o)
-            OBVIOUS
+            BY <2>1
         <3>5. /\ t \in Predecessor(deps, o)
               /\ o \in RegisteredObject
               => /\ t \in SucceededTask => EnabledCompleteObjects(o)
@@ -1999,13 +2042,13 @@ LEMMA LemCompleteAbortTasksEventuallyEnabled ==
                 O2!CompleteObjects, RegisteredObject, vars
         <3>7. UpstreamStabilization
               => <>[][(OA(o).node)' \subseteq OA(o).node]_vars
-            BY LemUpstreamStabilizationNodeSets DEF UpstreamStabilization
+            BY <2>1, LemUpstreamStabilizationNodeSets DEF UpstreamStabilization
         <3>8. /\ H
               /\ <>[](o \in RegisteredObject)
               /\ <>[][(OA(o).node)' \subseteq OA(o).node]_vars
               => <>[](\A x \in Task :
                           ~ (x \in Predecessor(deps, o) /\ x \in FailedTask))
-            BY LemNoFailedProducersUnderQuiescence
+            BY <2>1, LemNoFailedProducersUnderQuiescence
         <3>9. /\ Inv
               /\ \A x \in Task :
                      ~ (x \in Predecessor(deps, o) /\ x \in FailedTask)
@@ -2018,7 +2061,7 @@ LEMMA LemCompleteAbortTasksEventuallyEnabled ==
                /\ [(OA(o).node)' \subseteq OA(o).node]_vars
                /\ Done
                => Done'
-            BY LemProducersFrozenUnderQuiescence, LemT2TaskStateStable
+            BY <2>1, LemProducersFrozenUnderQuiescence, LemT2TaskStateStable
                 DEF AbortedTask, CompletedTask, Inv, RetriedTask, vars
         <3>. QED
             BY <1>2, <3>1, <3>2, <3>3, <3>4, <3>5, <3>6, <3>7, <3>8, <3>9,
@@ -2060,7 +2103,7 @@ LEMMA LemCompleteAbortTasksEventuallyEnabled ==
  * (LemCompleteAbortTasksEventuallyEnabled).
  *)
 LEMMA LemPreserveT2WFCompleteTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Object : FairCompleteObjects(x) /\ FairAbortObjects(x)
@@ -2089,7 +2132,7 @@ LEMMA LemPreserveT2WFCompleteTasks ==
  * (LemCompleteAbortTasksEventuallyEnabled).
  *)
 LEMMA LemPreserveT2WFAbortTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Object : FairCompleteObjects(x) /\ FairAbortObjects(x)
@@ -2124,7 +2167,7 @@ LEMMA LemPreserveT2WFAbortTasks ==
  * none.
  *)
 LEMMA LemPreserveG1WFFinalizeObjects ==
-    ASSUME NEW o \in Object
+    ASSUME NEW o, o \in Object
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Object : FairCompleteObjects(x) /\ FairAbortObjects(x)
@@ -2183,7 +2226,7 @@ LEMMA LemPreserveG1WFFinalizeObjects ==
     (* tlapm: a temporal formula under a binder needs a hidden name. *)
     <2>. HIDE DEF Stays
     <2>5. H => \A x : Stays(x)
-        <3>1. ASSUME NEW t \in Task
+        <3>1. ASSUME NEW t, t \in Task
               PROVE  H => Stays(t)
             (* Not lifted from Task2: the lift is longer than this proof. *)
             <4>. DEFINE Final ==
@@ -2242,7 +2285,7 @@ LEMMA LemPreserveG1WFFinalizeObjects ==
  * does not stay enabled in Graph1: 't' is eventually retried.
  *)
 LEMMA LemPreserveG1WFFinalizeTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Object : FairCompleteObjects(x) /\ FairAbortObjects(x)
@@ -2290,7 +2333,7 @@ LEMMA LemPreserveG1WFFinalizeTasks ==
  * stabilization of Graph2 is one of Graph1 (2).
  *)
 LEMMA LemPreserveG1UpstreamStabilization ==
-    ASSUME NEW o \in Object
+    ASSUME NEW o, o \in Object
     PROVE  []Inv /\ UpstreamStabilization!At(o)
            => G1!UpstreamStabilization!At(o)
 <1>1. TypeOk => G1!OA(o) = OA(o)
@@ -2311,7 +2354,7 @@ LEMMA LemPreserveG1UpstreamStabilization ==
  * completion is, and disables it: the completion never stays enabled.
  *)
 LEMMA LemPreserveO2WFCompleteObjects ==
-    ASSUME NEW o \in Object
+    ASSUME NEW o, o \in Object
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Object : FairCompleteObjects(x) /\ FairAbortObjects(x)
@@ -2359,7 +2402,7 @@ LEMMA LemPreserveO2WFCompleteObjects ==
  * condition Graph2 preserves (LemPreserveO2WFCompleteObjects).
  *)
 LEMMA LemO2EventualTargetFinalization ==
-    ASSUME NEW o \in Object
+    ASSUME NEW o, o \in Object
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Object : FairCompleteObjects(x) /\ FairAbortObjects(x)
@@ -2391,7 +2434,7 @@ BY O2!LemEventualTargetFinalization, LemNextSimulateO2Next, LemO2Assumptions,
  * derivation (1).
  *)
 LEMMA LemDerivableObjectsEventualCompletion ==
-    ASSUME NEW o \in Object
+    ASSUME NEW o, o \in Object
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Object : FairCompleteObjects(x) /\ FairAbortObjects(x)
@@ -2423,7 +2466,7 @@ LEMMA LemDerivableObjectsEventualCompletion ==
  * derivation (1).
  *)
 LEMMA LemUnderivableObjectsEventualAbortion ==
-    ASSUME NEW o \in Object
+    ASSUME NEW o, o \in Object
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Object : FairCompleteObjects(x) /\ FairAbortObjects(x)
@@ -2527,7 +2570,14 @@ LEMMA LemEventualQuiescence ==
             ReleaseTasks, RetryTasks, SetTaskRetries, StageTasks, vars
     <2>3. Inv /\ [Next]_vars /\ [NoUserAction]_vars
           => UnknownObject \subseteq UnknownObject'
-        BY <2>1, Assumptions DEF Inv, TypeOk, UnknownObject
+        <3>. SUFFICES ASSUME Inv, [Next]_vars, [NoUserAction]_vars,
+                             NEW x \in UnknownObject, x \notin UnknownObject'
+                      PROVE  FALSE
+            OBVIOUS
+        <3>1. x \in {nextAttemptOf[t] : t \in Task}
+            BY <2>1
+        <3>. QED
+            BY <3>1, Assumptions DEF Inv, TypeOk, UnknownObject
     <2>4. ASSUME Inv, UnknownObject \subseteq UnknownObject',
                  NEW O \in SUBSET Object, O2!RegisterObjects(O)
           PROVE  objectState' = objectState

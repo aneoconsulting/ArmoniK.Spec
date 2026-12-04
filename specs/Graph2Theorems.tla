@@ -142,7 +142,7 @@ LEMMA LemProducersAreTasks ==
  * keeps its nodes.
  *)
 LEMMA LemUpstreamStabilizationNodeSets ==
-    ASSUME NEW o \in Object
+    ASSUME NEW o, o \in Object
     PROVE  UpstreamStabilization!At(o)
            => <>[][(OA(o).node)' \subseteq OA(o).node]_vars
 
@@ -654,7 +654,7 @@ LEMMA LemFairnessEnabledFree ==
  * Graph2: it follows from the strong fairness of its successful processing.
  *)
 LEMMA LemPreserveG1SFProcessTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairProcessTasks(t) => G1!FairProcessTasks(t)
 
 (**
@@ -665,7 +665,7 @@ LEMMA LemPreserveG1SFProcessTasks ==
  * discarded, so the task eventually has no aborted input.
  *)
 LEMMA LemPreserveG1WFStageForTarget ==
-    ASSUME NEW t \in Task, NEW o \in Object
+    ASSUME NEW t, t \in Task, NEW o, o \in Object
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ FairStageTasks(t)
@@ -677,7 +677,7 @@ LEMMA LemPreserveG1WFStageForTarget ==
  * target in Graph1 holds under Graph2, where it is the same action.
  *)
 LEMMA LemPreserveG1WFAssignForTarget ==
-    ASSUME NEW t \in Task, NEW o \in Object
+    ASSUME NEW t, t \in Task, NEW o, o \in Object
     PROVE  []Inv /\ FairAssignForTarget(t, o) => G1!FairAssignForTarget(t, o)
 
 (**
@@ -685,7 +685,7 @@ LEMMA LemPreserveG1WFAssignForTarget ==
  * Task2 holds under Graph2, where it is the same action.
  *)
 LEMMA LemPreserveT2WFSetTaskRetries ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairSetTaskRetries(t) => T2!FairSetTaskRetries(t)
 
 (**
@@ -695,7 +695,7 @@ LEMMA LemPreserveT2WFSetTaskRetries ==
  * aborted, and its retry subgraph stays registrable.
  *)
 LEMMA LemPreserveT2WFRegisterTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  []Inv /\ FairRegisterRetryGraph(t) => T2!FairRegisterTasks(t)
 
 (**
@@ -705,7 +705,7 @@ LEMMA LemPreserveT2WFRegisterTasks ==
  * failed task, are completed.
  *)
 LEMMA LemPreserveT2WFStageTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Task : FairStageTasks(x)
@@ -716,7 +716,7 @@ LEMMA LemPreserveT2WFStageTasks ==
  * under Graph2, where it is the same action.
  *)
 LEMMA LemPreserveT2SFProcessTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairProcessTasks(t) => T2!FairProcessTasks(t)
 
 (**
@@ -724,7 +724,7 @@ LEMMA LemPreserveT2SFProcessTasks ==
  * it is the same action.
  *)
 LEMMA LemPreserveT2WFRetryTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairRetryTasks(t) => T2!FairRetryTasks(t)
 
 (**
@@ -733,7 +733,7 @@ LEMMA LemPreserveT2WFRetryTasks ==
  * restatements.
  *)
 LEMMA LemT2EventualFinalizationFailed ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ FairSetTaskRetries(t)
@@ -751,7 +751,7 @@ LEMMA LemT2EventualFinalizationFailed ==
  * fairness restatements.
  *)
 LEMMA LemNoFailedProducersUnderQuiescence ==
-    ASSUME NEW o \in Object
+    ASSUME NEW o, o \in Object
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Task :
@@ -775,7 +775,7 @@ LEMMA LemNoFailedProducersUnderQuiescence ==
  * restatements.
  *)
 LEMMA LemCompleteAbortTasksEventuallyEnabled ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Object : FairCompleteObjects(x) /\ FairAbortObjects(x)
@@ -792,7 +792,7 @@ LEMMA LemCompleteAbortTasksEventuallyEnabled ==
  * Graph2: a succeeded task is eventually for good completable.
  *)
 LEMMA LemPreserveT2WFCompleteTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Object : FairCompleteObjects(x) /\ FairAbortObjects(x)
@@ -809,7 +809,7 @@ LEMMA LemPreserveT2WFCompleteTasks ==
  * a discarded task is eventually for good abortable.
  *)
 LEMMA LemPreserveT2WFAbortTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Object : FairCompleteObjects(x) /\ FairAbortObjects(x)
@@ -828,7 +828,7 @@ LEMMA LemPreserveT2WFAbortTasks ==
  * then completed.
  *)
 LEMMA LemPreserveG1WFFinalizeObjects ==
-    ASSUME NEW o \in Object
+    ASSUME NEW o, o \in Object
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Object : FairCompleteObjects(x) /\ FairAbortObjects(x)
@@ -848,7 +848,7 @@ LEMMA LemPreserveG1WFFinalizeObjects ==
  * eventually for good completable or abortable.
  *)
 LEMMA LemPreserveG1WFFinalizeTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Object : FairCompleteObjects(x) /\ FairAbortObjects(x)
@@ -867,7 +867,7 @@ LEMMA LemPreserveG1WFFinalizeTasks ==
  * targeted or not.
  *)
 LEMMA LemPreserveG1UpstreamStabilization ==
-    ASSUME NEW o \in Object
+    ASSUME NEW o, o \in Object
     PROVE  []Inv /\ UpstreamStabilization!At(o)
            => G1!UpstreamStabilization!At(o)
 
@@ -876,7 +876,7 @@ LEMMA LemPreserveG1UpstreamStabilization ==
  * Graph2, lifted from Graph1: a target cannot stay registered forever.
  *)
 LEMMA LemPreserveO2WFCompleteObjects ==
-    ASSUME NEW o \in Object
+    ASSUME NEW o, o \in Object
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Object : FairCompleteObjects(x) /\ FairAbortObjects(x)
@@ -902,7 +902,7 @@ LEMMA LemPreserveO2WFCompleteObjects ==
  * Lifted from Object2: a target eventually stays completed or stays aborted.
  *)
 LEMMA LemO2EventualTargetFinalization ==
-    ASSUME NEW o \in Object
+    ASSUME NEW o, o \in Object
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Object : FairCompleteObjects(x) /\ FairAbortObjects(x)
@@ -926,7 +926,7 @@ LEMMA LemO2EventualTargetFinalization ==
  * underivable.
  *)
 LEMMA LemDerivableObjectsEventualCompletion ==
-    ASSUME NEW o \in Object
+    ASSUME NEW o, o \in Object
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Object : FairCompleteObjects(x) /\ FairAbortObjects(x)
@@ -949,7 +949,7 @@ LEMMA LemDerivableObjectsEventualCompletion ==
  * derivation.
  *)
 LEMMA LemUnderivableObjectsEventualAbortion ==
-    ASSUME NEW o \in Object
+    ASSUME NEW o, o \in Object
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Object : FairCompleteObjects(x) /\ FairAbortObjects(x)
