@@ -147,10 +147,22 @@ LEMMA LemChainIdStable ==
                             => ss \in TCNextAttemptOfRel /\ ss[1] \notin U}
         <3>3. TCNextAttemptOfRel' \subseteq W
             <4>1. NextAttemptOfRel' \intersect (Task \X Task) \subseteq W
-                BY <3>1, Assumptions, TransitiveClosureThm
-                    DEF Bijection, FailedTask, Injection, LinkedTask,
-                    NextAttemptOfRel, RetriedTask, SetTaskRetries,
-                    TCNextAttemptOfRel, UnknownTask
+                <5>. SUFFICES ASSUME NEW x \in Task, NEW y \in Task,
+                                     nextAttemptOf'[x] = y, y \notin U
+                              PROVE  /\ <<x, y>> \in TCNextAttemptOfRel
+                                     /\ x \notin U
+                    BY DEF NextAttemptOfRel
+                <5>1. x \notin T /\ nextAttemptOf[x] = y
+                    BY <3>1 DEF Bijection, Injection, SetTaskRetries
+                <5>2. <<x, y>> \in TCNextAttemptOfRel
+                    BY <5>1, TransitiveClosureThm
+                        DEF NextAttemptOfRel, TCNextAttemptOfRel
+                <5>3. x \notin U
+                    BY <3>1, <5>1, Assumptions
+                        DEF FailedTask, LinkedTask, RetriedTask, SetTaskRetries,
+                        UnknownTask
+                <5>. QED
+                    BY <5>2, <5>3
             <4>. QED
                 BY <4>1, TCTCTC, TransitiveClosureMinimal
                     DEF IsTransitivelyClosedOn, TCNextAttemptOfRel
@@ -908,10 +920,23 @@ LEMMA LemEventualQuiescence ==
         <3>. QED
             BY <3>1, Isa DEF ChainId, Intends, IntentChainIds, KnownChainId,
                 PreviousAttempts
+    <2>3. CASE UNCHANGED vars
+        BY <2>2, <2>3 DEF Intent, PausedTask, StagedTask, vars
+    <2>4. CASE \E T \in SUBSET Task : PauseTasks(T) \/ ResumeTasks(T)
+        <3>. PICK T \in SUBSET Task : PauseTasks(T) \/ ResumeTasks(T)
+            BY <2>4
+        <3>1. S' \subseteq S
+            BY <1>5, <2>2 DEF Intends, Intent, IntentChainIds, Inv,
+                PausedTask, PauseTasks, RecordedIntent, ResumeTasks,
+                StagedTask, TypeOk
+        <3>2. UNCHANGED S => UNCHANGED vars
+            BY <1>5, <2>2 DEF Intends, Intent, IntentChainIds, Inv,
+                PausedTask, PauseTasks, RecordedIntent, ResumeTasks,
+                StagedTask, TypeOk, vars
+        <3>. QED
+            BY <3>1, <3>2
     <2>. QED
-        BY <1>5, <2>1, <2>2 DEF Intends, Intent, IntentChainIds, Inv,
-            PausedTask, PauseTasks, RecordedIntent, ResumeTasks, StagedTask,
-            TypeOk, vars
+        BY <2>1, <2>3, <2>4
 <1>. HIDE DEF S
 <1>. QED
     BY <1>1, <1>2, <1>3, <1>4, <1>5, T2!LemEventualQuiescence,
