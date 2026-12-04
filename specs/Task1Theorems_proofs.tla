@@ -99,7 +99,7 @@ FairFinalizeTasks(t) ==
 
 LEMMA LemFairnessEnabledFree ==
     Fairness <=> \A t \in Task : FairProcessTasks(t) /\ FairFinalizeTasks(t)
-<1>. SUFFICES ASSUME NEW t \in Task
+<1>. SUFFICES ASSUME NEW t, t \in Task
               PROVE  /\ SF_vars(ProcessTasks({t})) <=> FairProcessTasks(t)
                      /\ WF_vars(FinalizeTasks({t})) <=> FairFinalizeTasks(t)
     BY Isa DEF Fairness
@@ -121,7 +121,7 @@ LEMMA LemFairnessEnabledFree ==
  * Rule: WF1 on FinalizeTasks({t}).
  *)
 LEMMA LemEventualFinalization ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  [][Next]_vars /\ FairFinalizeTasks(t) => EventualFinalization!At(t)
 <1>1. t \in ProcessedTask /\ [Next]_vars
         => (t \in ProcessedTask)' \/ (t \in FinalizedTask)'
@@ -141,7 +141,7 @@ LEMMA LemEventualFinalization ==
  * good.
  *)
 LEMMA LemEventualStability ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ FairProcessTasks(t)
@@ -211,7 +211,7 @@ LEMMA LemEventualQuiescence ==
     <2>3. EventualStability => \A x : <>[](x \in S => G(x))
         (* tlapm: a temporal formula under a binder needs a hidden name. *)
         <3>. DEFINE Stable(t) == EventualStability!At(t)
-        <3>1. ASSUME NEW x \in Task
+        <3>1. ASSUME NEW x, x \in Task
               PROVE  Stable(x) => <>[](x \in S => G(x))
             <4>1. /\ x \in UnknownTask => G(x)
                   /\ x \in RegisteredTask => G(x)

@@ -103,7 +103,7 @@ FairFinalizeObjects(o) ==
 
 LEMMA LemFairnessEnabledFree ==
     Fairness <=> \A o \in Object : FairFinalizeObjects(o)
-<1>. SUFFICES ASSUME NEW o \in Object
+<1>. SUFFICES ASSUME NEW o, o \in Object
               PROVE  WF_vars(o \in objectTargets /\ FinalizeObjects({o}))
                      <=> FairFinalizeObjects(o)
     BY Isa DEF Fairness
@@ -124,7 +124,7 @@ LEMMA LemFairnessEnabledFree ==
  * Rule: WF1 on FinalizeObjects({o}).
  *)
 LEMMA LemEventualTargetFinalization ==
-    ASSUME NEW o \in Object
+    ASSUME NEW o, o \in Object
     PROVE  []Inv /\ [][Next]_vars /\ FairFinalizeObjects(o)
            => EventualTargetFinalization!At(o)
 <1>1. Inv /\ o \in objectTargets /\ ~ (o \in FinalizedObject)
@@ -169,7 +169,7 @@ LEMMA LemEventualQuiescence ==
           => \A x : <>[](x \in S => G(x))
         (* tlapm: a temporal formula under a binder needs a hidden name. *)
         <3>. DEFINE Final(o) == EventualTargetFinalization!At(o)
-        <3>1. ASSUME NEW x \in Object
+        <3>1. ASSUME NEW x, x \in Object
               PROVE  <>[][FALSE]_S /\ Final(x) => <>[](x \in S => G(x))
             <4>1. [FALSE]_S => (x \in S <=> (x \in S)')
                 OBVIOUS

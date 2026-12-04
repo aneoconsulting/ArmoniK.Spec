@@ -816,7 +816,7 @@ LEMMA LemFairnessEnabledFree ==
                /\ FairAssignForTarget(t, o)
                /\ FairRequestResumeForTarget(t, o)
                /\ FairRequestCancelForTarget(t, o)
-<1>1. ASSUME NEW o \in Object
+<1>1. ASSUME NEW o, o \in Object
       PROVE  /\ WF_vars(CompleteObjects({o})) <=> FairCompleteObjects(o)
              /\ WF_vars(AbortObjects({o})) <=> FairAbortObjects(o)
     <2>1. (ENABLED <<CompleteObjects({o})>>_vars) <=> EnabledCompleteObjects(o)
@@ -827,7 +827,7 @@ LEMMA LemFairnessEnabledFree ==
             EnabledAbortObjects, RegisteredObject, vars
     <2>. QED
         BY <2>1, <2>2, PTL DEF FairAbortObjects, FairCompleteObjects
-<1>2. ASSUME NEW t \in Task
+<1>2. ASSUME NEW t, t \in Task
       PROVE  /\ WF_vars(\E u \in Task : SetTaskRetries({t}, {u}))
                 <=> FairSetTaskRetries(t)
              /\ WF_vars(RegisterGraph(RetrySubgraph(deps, t,
@@ -870,7 +870,8 @@ LEMMA LemFairnessEnabledFree ==
                           /\ [x \in Task |->
                               IF x \in {t} THEN g[x] ELSE nextAttemptOf[x]]
                               /= nextAttemptOf
-                        BY DEF Bijection, Injection, IsInjective, Surjection
+                        BY <1>2 DEF Bijection, Injection, IsInjective,
+                            Surjection
                     <6>. QED
                         BY <3>2, <6>1, LemT3Bridges DEF EnabledSetTaskRetries,
                             SetTaskRetries, T3!SetTaskRetries, UnknownTask, vars
@@ -1000,7 +1001,7 @@ LEMMA LemFairnessEnabledFree ==
             BY <3>1, PTL DEF FairDiscardOnCancel
     <2>. QED
         BY <2>1, <2>2, <2>3, <2>4, <2>5, <2>6, <2>7, <2>8, <2>9, <2>10, Isa
-<1>3. ASSUME NEW t \in Task, NEW o \in Object
+<1>3. ASSUME NEW t, t \in Task, NEW o, o \in Object
       PROVE  /\ WF_vars(DiscardOnAbortedInput(t, o))
                 <=> FairDiscardOnAbortedInput(t, o)
              /\ WF_vars(AssignForTarget(t, o)) <=> FairAssignForTarget(t, o)
@@ -1059,7 +1060,7 @@ LEMMA LemFairnessEnabledFree ==
  * Rule: WF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveG2WFCompleteObjects ==
-    ASSUME NEW o \in Object
+    ASSUME NEW o, o \in Object
     PROVE  FairCompleteObjects(o) => G2!FairCompleteObjects(o)
 <1>1. <<CompleteObjects({o})>>_vars => <<G2!CompleteObjects({o})>>_G2!vars
     BY LemCompleteObjectsSimulateG2CompleteObjects DEF CompleteObjects, vars,
@@ -1077,7 +1078,7 @@ LEMMA LemPreserveG2WFCompleteObjects ==
  * Rule: WF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveG2WFAbortObjects ==
-    ASSUME NEW o \in Object
+    ASSUME NEW o, o \in Object
     PROVE  FairAbortObjects(o) => G2!FairAbortObjects(o)
 <1>1. <<AbortObjects({o})>>_vars => <<G2!AbortObjects({o})>>_G2!vars
     BY LemAbortObjectsSimulateG2AbortObjects DEF AbortObjects, vars, G2!vars
@@ -1094,7 +1095,7 @@ LEMMA LemPreserveG2WFAbortObjects ==
  * Rule: WF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveG2WFSetTaskRetries ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairSetTaskRetries(t) => G2!FairSetTaskRetries(t)
 <1>1. <<\E u \in Task : SetTaskRetries({t}, {u})>>_vars
       => <<\E u \in Task : G2!SetTaskRetries({t}, {u})>>_G2!vars
@@ -1112,7 +1113,7 @@ LEMMA LemPreserveG2WFSetTaskRetries ==
  * Rule: WF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveG2WFRegisterGraph ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  []Inv /\ FairRegisterRetryGraph(t) => G2!FairRegisterRetryGraph(t)
 <1>1. TypeOk /\ <<RegisterGraph(RetrySubgraph(deps, t, nextAttemptOf[t]))>>_vars
       => <<G2!RegisterGraph(G2!RetrySubgraph(deps, t, nextAttemptOf[t]))>>_
@@ -1134,7 +1135,7 @@ LEMMA LemPreserveG2WFRegisterGraph ==
  * Rule: WF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveG2WFStageTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairStageTasks(t) => G2!FairStageTasks(t)
 <1>1. <<StageTasks({t})>>_vars => <<G2!StageTasks({t})>>_G2!vars
     BY LemStageTasksSimulateG2StageTasks DEF G2!T2!RegisteredTask,
@@ -1151,7 +1152,7 @@ LEMMA LemPreserveG2WFStageTasks ==
  * Rule: SF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveG2SFProcessTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairProcessTasks(t) => G2!FairProcessTasks(t)
 <1>1. <<ProcessTasks({t}) /\ t \in SucceededTask'>>_vars
       => <<G2!ProcessTasks({t}) /\ t \in G2!SucceededTask'>>_G2!vars
@@ -1170,7 +1171,7 @@ LEMMA LemPreserveG2SFProcessTasks ==
  * Rule: WF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveG2WFCompleteTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairCompleteTasks(t) => G2!FairCompleteTasks(t)
 <1>1. <<CompleteTasks({t})>>_vars => <<G2!CompleteTasks({t})>>_G2!vars
     BY LemCompleteTasksSimulateG2CompleteTasks DEF G2!CompleteTasks,
@@ -1188,7 +1189,7 @@ LEMMA LemPreserveG2WFCompleteTasks ==
  * Rule: WF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveG2WFAbortTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairAbortTasks(t) => G2!FairAbortTasks(t)
 <1>1. <<AbortTasks({t})>>_vars => <<G2!AbortTasks({t})>>_G2!vars
     BY LemAbortTasksSimulateG2AbortTasks DEF G2!AbortTasks, G2!T2!AbortTasks,
@@ -1205,7 +1206,7 @@ LEMMA LemPreserveG2WFAbortTasks ==
  * Rule: WF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveG2WFRetryTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairRetryTasks(t) => G2!FairRetryTasks(t)
 <1>1. <<RetryTasks({t})>>_vars => <<G2!RetryTasks({t})>>_G2!vars
     BY LemRetryTasksSimulateG2RetryTasks DEF G2!T2!FailedTask, G2!RetryTasks,
@@ -1224,7 +1225,7 @@ LEMMA LemPreserveG2WFRetryTasks ==
  * Rule: WF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveG2WFDiscardOnAbortedInput ==
-    ASSUME NEW t \in Task, NEW o \in Object
+    ASSUME NEW t, t \in Task, NEW o, o \in Object
     PROVE  FairDiscardOnAbortedInput(t, o)
            => G2!FairDiscardOnAbortedInput(t, o)
 <1>1. <<DiscardOnAbortedInput(t, o)>>_vars
@@ -1255,7 +1256,7 @@ LEMMA LemPreserveG2WFDiscardOnAbortedInput ==
  * open ancestry of the target.
  *)
 LEMMA LemPreserveG2WFAssignForTarget ==
-    ASSUME NEW t \in Task, NEW o \in Object
+    ASSUME NEW t, t \in Task, NEW o, o \in Object
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ FairPauseTasks(t)
@@ -1468,7 +1469,7 @@ LEMMA LemPreserveG2WFAssignForTarget ==
  *)
 LEMMA LemPreserveG2UpstreamStabilization ==
     UpstreamStabilization => G2!UpstreamStabilization
-<1>1. ASSUME NEW o \in Object
+<1>1. ASSUME NEW o, o \in Object
       PROVE  UpstreamStabilization!At(o) => G2!UpstreamStabilization!At(o)
     <2>1. G2!OA(o) = OA(o)
         BY LemG2OpenAncestry
@@ -1488,7 +1489,7 @@ LEMMA LemPreserveG2UpstreamStabilization ==
  * Rule: WF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveT3WFSetTaskRetries ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairSetTaskRetries(t) => T3!FairSetTaskRetries(t)
 <1>1. <<\E u \in Task : SetTaskRetries({t}, {u})>>_vars
       => <<\E u \in Task : T3!SetTaskRetries({t}, {u})>>_T3!vars
@@ -1510,7 +1511,7 @@ LEMMA LemPreserveT3WFSetTaskRetries ==
  * is, and disables it: the registration of Task3 never stays enabled.
  *)
 LEMMA LemPreserveT3WFRegisterTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  []Inv /\ FairRegisterRetryGraph(t) => T3!FairRegisterTasks(t)
 <1>1. T3!EnabledRegisterTasks(t) => G2!T2!EnabledRegisterTasks(t)
     BY LemT2Bridges DEF G2!T2!EnabledRegisterTasks, T3!EnabledRegisterTasks,
@@ -1534,7 +1535,7 @@ LEMMA LemPreserveT3WFRegisterTasks ==
  * disables it: the staging of Task3 never stays enabled.
  *)
 LEMMA LemPreserveT3WFStageTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Task : FairStageTasks(x)
@@ -1561,7 +1562,7 @@ LEMMA LemPreserveT3WFStageTasks ==
  * Rule: SF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveT3SFProcessTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairProcessTasks(t) => T3!FairProcessTasks(t)
 <1>1. <<ProcessTasks({t}) /\ t \in SucceededTask'>>_vars
       => <<T3!ProcessTasks({t}) /\ t \in T3!SucceededTask'>>_T3!vars
@@ -1581,7 +1582,7 @@ LEMMA LemPreserveT3SFProcessTasks ==
  * from Graph2 (LemCompleteAbortTasksEventuallyEnabled).
  *)
 LEMMA LemPreserveT3WFCompleteTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Object : FairCompleteObjects(x) /\ FairAbortObjects(x)
@@ -1630,7 +1631,7 @@ LEMMA LemPreserveT3WFCompleteTasks ==
  * from Graph2 (LemCompleteAbortTasksEventuallyEnabled).
  *)
 LEMMA LemPreserveT3WFAbortTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Object : FairCompleteObjects(x) /\ FairAbortObjects(x)
@@ -1676,7 +1677,7 @@ LEMMA LemPreserveT3WFAbortTasks ==
  * Rule: WF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveT3WFRetryTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairRetryTasks(t) => T3!FairRetryTasks(t)
 <1>1. <<RetryTasks({t})>>_vars => <<T3!RetryTasks({t})>>_T3!vars
     BY LemRetryTasksSimulateT3RetryTasks DEF RetryTasks, vars, T3!vars
@@ -1693,7 +1694,7 @@ LEMMA LemPreserveT3WFRetryTasks ==
  * Rule: WF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveT3WFPauseTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairPauseTasks(t) => T3!FairPauseTasks(t)
 <1>1. <<PauseTasks({t})>>_vars => <<T3!PauseTasks({t})>>_T3!vars
     BY LemPauseTasksSimulateT3PauseTasks DEF PauseTasks, vars, T3!vars
@@ -1710,7 +1711,7 @@ LEMMA LemPreserveT3WFPauseTasks ==
  * Rule: WF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveT3WFResumeTasks ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairResumeTasks(t) => T3!FairResumeTasks(t)
 <1>1. <<ResumeTasks({t})>>_vars => <<T3!ResumeTasks({t})>>_T3!vars
     BY LemResumeTasksSimulateT3ResumeTasks DEF ResumeTasks, vars, T3!vars
@@ -1727,7 +1728,7 @@ LEMMA LemPreserveT3WFResumeTasks ==
  * Rule: WF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveT3WFDiscardOnCancel ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  FairDiscardOnCancel(t) => T3!FairDiscardOnCancel(t)
 <1>1. <<DiscardOnCancel(t)>>_vars => <<T3!DiscardOnCancel(t)>>_T3!vars
     BY LemDiscardTasksSimulateT3DiscardTasks, LemT3Bridges
@@ -1781,7 +1782,7 @@ PreserveAssignForTargetAll ==
  * preserves (2), where a completed object has a derivation (1).
  *)
 LEMMA LemUnderivableObjectsEventualAbortion ==
-    ASSUME NEW o \in Object
+    ASSUME NEW o, o \in Object
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ \A x \in Object : FairCompleteObjects(x) /\ FairAbortObjects(x)

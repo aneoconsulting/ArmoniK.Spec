@@ -74,7 +74,7 @@ LEMMA LemFairnessEnabledFree ==
 (******************************************************************************)
 
 LEMMA LemEventualTargetFinalization ==
-    ASSUME NEW o \in Object
+    ASSUME NEW o, o \in Object
     PROVE  []Inv /\ [][Next]_vars /\ FairFinalizeObjects(o)
            => EventualTargetFinalization!At(o)
 

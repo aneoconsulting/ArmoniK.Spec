@@ -155,7 +155,7 @@ FairCompleteObjects(o) ==
 
 LEMMA LemFairnessEnabledFree ==
     Fairness <=> \A o \in Object : FairCompleteObjects(o)
-<1>. SUFFICES ASSUME NEW o \in Object
+<1>. SUFFICES ASSUME NEW o, o \in Object
               PROVE  WF_vars(o \in objectTargets /\ CompleteObjects({o}))
                      <=> FairCompleteObjects(o)
     BY Isa DEF Fairness
@@ -178,7 +178,7 @@ LEMMA LemFairnessEnabledFree ==
  * Rule: WF2, with no condition: the enabledness transfers directly.
  *)
 LEMMA LemPreserveO1WFFinalizeObjects ==
-    ASSUME NEW o \in Object
+    ASSUME NEW o, o \in Object
     PROVE  FairCompleteObjects(o) => O1!FairFinalizeObjects(o)
 <1>1. <<o \in objectTargets /\ CompleteObjects({o})>>_vars
         => <<o \in objectTargets /\ O1!FinalizeObjects({o})>>_O1!vars
@@ -203,7 +203,7 @@ LEMMA LemPreserveO1WFFinalizeObjects ==
  * keeps that state.
  *)
 LEMMA LemEventualTargetFinalization ==
-    ASSUME NEW o \in Object
+    ASSUME NEW o, o \in Object
     PROVE  []Inv /\ [][Next]_vars /\ FairCompleteObjects(o)
            => EventualTargetFinalization!At(o)
 <1>1. TypeOk /\ o \in O1!FinalizedObject

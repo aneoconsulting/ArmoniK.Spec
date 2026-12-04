@@ -75,11 +75,11 @@ LEMMA LemFairnessEnabledFree ==
 (******************************************************************************)
 
 LEMMA LemEventualFinalization ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  [][Next]_vars /\ FairFinalizeTasks(t) => EventualFinalization!At(t)
 
 LEMMA LemEventualStability ==
-    ASSUME NEW t \in Task
+    ASSUME NEW t, t \in Task
     PROVE  /\ []Inv
            /\ [][Next]_vars
            /\ FairProcessTasks(t)
